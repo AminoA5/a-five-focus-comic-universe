@@ -169,3 +169,12 @@ html.world-open,html.world-open body{overflow:hidden}
  #world #copy{top:calc(44px + env(safe-area-inset-top))}
 }
 @media (prefers-reduced-motion:reduce){#world #wbar #snd.ask{animation:none}}
+
+/* the first tap */
+#world #gate{position:fixed;left:0;right:0;bottom:max(6vh,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px;z-index:6}
+#world #begin{font-size:clamp(30px,7vmin,54px);animation:w-beat 1.2s ease-in-out infinite}
+#world #skip{font-size:18px;background:#fff7eb;rotate:1deg}
+#world #gate p{font-size:18px;letter-spacing:.18em;background:#14062e;padding:3px 10px 1px}
+@keyframes w-beat{50%{scale:1.07}}
+@media (prefers-reduced-motion:reduce){#world #begin{animation:none}}
+.snd-float{position:fixed;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:60;font:400 16px/1 Bangers,Impact,sans-serif;letter-spacing:.04em;padding:9px 12px 7px;cursor:pointer;color:#14062e;background:#ffd63e;border:3px solid #04060f;box-shadow:3px 3px 0 #000}

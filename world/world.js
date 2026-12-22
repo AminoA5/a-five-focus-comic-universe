@@ -2,37 +2,43 @@
 (function () {
 'use strict';
 var $ = function (id) { return document.getElementById(id); };
-var root = $('world'), snd = $('snd'), SEEN = 'a5f.world.seen';
-var outside = function () { return [].slice.call(document.body.children).filter(function (e) { return e !== root && e.tagName !== 'SCRIPT'; }); };
-var level = .6;
+var root = $('world'), snd = $('snd'), wbar = $('wbar'), gate = $('gate'), SEEN = 'a5f.world.seen';
+var outside = function () { return [].slice.call(document.body.children).filter(function (e) { return e !== root && e !== snd && e.tagName !== 'SCRIPT'; }); };
+
+// one sound button: in the top bar inside the world, floating over the planner outside it
+function place(inside) { (inside ? wbar : document.body).appendChild(snd); snd.classList.toggle('snd-float', !inside); }
+function towers() { window.Towers.enter(true); }
 
 var W = window.World = {
   on: false,
-  music: function (v) { level = v; window.Sound.music(W.on ? v : 0); },
+  music: function (v) { window.Sound.level(v); },
   open: function () {
     if (W.on) return;
-    W.on = true; root.hidden = false;
+    W.on = true; root.hidden = false; place(true);
     document.documentElement.classList.add('world-open');
     outside().forEach(function (e) { e.inert = true; });
-    if (window.Sound.unlocked()) window.Sound.unlock();
     W.music(.6);
     var today = window.StudyPlanner.today(), seen = false;
     try { seen = localStorage.getItem(SEEN) === today; localStorage.setItem(SEEN, today); } catch (e) {}
     var q = new URLSearchParams(location.search);
     window.Intro.preload().then(function () {
       if (!W.on) return;
-      // the leap plays once a day; after that the world opens straight on the towers
-      if (q.get('s') === '2') window.Towers.enter(true);
-      else if (seen && !q.has('f')) window.Towers.enter(true);
+      if (q.get('s') === '2') return towers();
+      // browsers stay silent until a tap, so he waits on the roof for one
+      if (!window.Sound.unlocked() && !window.Sound.muted() && !q.has('f')) {
+        window.Towers.stop(); window.Intro.hold(); gate.hidden = false;
+      } else if (seen && !q.has('f')) towers();
       else { window.Towers.stop(); window.Intro.restart(); }
     });
   },
   close: function () {
     if (!W.on) return;
-    W.on = false; root.hidden = true;
-    window.Mission.close(); window.Towers.stop(); window.Sound.music(0);
+    W.on = false; root.hidden = true; gate.hidden = true;
+    window.Mission.close(); window.Towers.stop();
     document.documentElement.classList.remove('world-open');
     outside().forEach(function (e) { e.inert = false; });
+    place(false);
+    window.Sound.startTheme(); W.music(.22);          // the theme stays with you, softer
     var b = $('btnWorld'); if (b) b.focus({ preventScroll: true });
   }
 };
@@ -44,22 +50,32 @@ function paint() {
   snd.setAttribute('aria-pressed', String(!m));
 }
 window.Sound.onChange(paint);
+
+function begin() { gate.hidden = true; window.Sound.unlock(); window.Intro.restart(); }
+$('begin').addEventListener('click', begin);
+$('skip').addEventListener('click', function () { gate.hidden = true; window.Sound.unlock(); towers(); });
+
 snd.addEventListener('click', function () {
-  if (!window.Sound.unlocked()) {            // first press: switch sound on and replay the opening with it
-    window.Sound.setMuted(false); window.Sound.unlock(); window.Sound.music(level);
-    if (!window.Towers.active && !window.Mission.current()) window.Intro.restart();
-  } else window.Sound.setMuted(!window.Sound.muted());
+  if (!window.Sound.unlocked()) {
+    window.Sound.setMuted(false);
+    if (W.on && !window.Towers.active && !window.Mission.current()) return begin();
+    window.Sound.unlock(); window.Sound.startTheme();
+  } else {
+    window.Sound.setMuted(!window.Sound.muted());
+    if (!window.Sound.muted() && !(W.on && window.Intro.waiting())) window.Sound.startTheme();
+  }
 });
-// any other first tap or key also unlocks audio (browsers require a gesture)
+// with sound switched off there is no gate; any tap still readies the audio for later
 function first(e) {
-  if (!W.on || window.Sound.unlocked() || e.target === snd) return;
-  window.Sound.unlock(); window.Sound.music(level);
+  if (!W.on || !gate.hidden || window.Sound.unlocked() || e.target === snd) return;
+  window.Sound.unlock();
 }
 root.addEventListener('pointerup', first, true);
 root.addEventListener('keydown', first, true);
 $('toapp').addEventListener('click', function () { window.Sound.play('click'); W.close(); window.scrollTo(0, 0); });
 document.addEventListener('click', function (e) { if (e.target.closest('#btnWorld')) { window.Sound.unlock(); W.open(); } });
 paint();
+place(false);
 
 // a link to a tab (#lectures, #timer …) goes straight to the planner
 var TAB = /^#(missions|lectures|exams|timer|settings)$/;

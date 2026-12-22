@@ -18,7 +18,7 @@ TOWERS.forEach(function(t){
   t.date=e.theory;t.osce=o.join(' – ')+' '+nice(e.osce[0]).split(' ')[1];
 });
 var T0=56,STEP=12,IMPACT=16,STAND=40,DONE=T0+STEP*3+16;
-var S={active:false,start:0,panX:400,aim:null},prevF=0,CUES=[[4,'fall'],[IMPACT,'boom']];
+var S={active:false,start:0,panX:400,aim:null},prevF=0,CUES=[[4,'fall'],[IMPACT,'smash',.6]];
 [0,1,2,3].forEach(function(j){CUES.push([T0+STEP*j,'power',j]);});
 var q_=new URLSearchParams(location.search),freeze=q_.get('s')==='2'&&q_.has('f')?+q_.get('f'):null;
 
@@ -53,7 +53,7 @@ function refresh(){var n=0;TOWERS.forEach(function(t){t.num.textContent=left(day
 function launch(){
   var t=S.picked;shut();if(!t)return;
   window.Sound.play('whoosh');
-  function go(){S.active=false;two.hidden=true;again.hidden=true;window.World.music(.18);window.Mission.open(t.id,function(){window.World.music(.6);S.aim=t.x;resume();});}
+  function go(){S.active=false;two.hidden=true;again.hidden=true;window.World.music(.2);window.Mission.open(t.id,function(){window.World.music(.6);S.aim=t.x;resume();});}
   if(I.still()){go();return;}
   S.dive={at:performance.now(),t:t};two.classList.add('diving');
   setTimeout(function(){wipe.classList.remove('go');void wipe.offsetWidth;wipe.classList.add('go');},260);setTimeout(go,680);
@@ -68,7 +68,7 @@ function layout(){
   if(!view.portrait){view.k=Math.max(cv.width/W,cv.height/H);view.oy=(cv.height-H*view.k)/2;view.ox=(cv.width-W*view.k)/2;}
 }
 function show(skip){
-  S.active=true;S.dive=null;two.hidden=false;two.classList.remove('diving');again.hidden=false;one.forEach(function(e){e.style.display='none';});
+  S.active=true;S.dive=null;two.hidden=false;two.classList.remove('diving');again.hidden=false;one.forEach(function(e){e.style.display='none';});window.Sound.startTheme();
   I.resize();layout();var done=skip||I.still();S.start=performance.now()-(done?(DONE+30)/FPS*1000:0);prevF=done?999:0;S.panX=done?600:400;S.aim=null;panel.hidden=true;
   TOWERS.forEach(function(t){t.el.classList.remove('on');});refresh();badges();requestAnimationFrame(frame);
 }
