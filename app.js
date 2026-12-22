@@ -23,7 +23,7 @@
     modules: [
       {
         id: 'surg', name: 'Surgery & Integrated Problems I', short: 'Surgery',
-        color: '#e1452c', soft: '#fbd9cf',
+        color: '#e1452c', soft: '#4a1f2a',
         codes: 'SIP 401 · SURG 723', subtitle: 'Surgery & Integrated Problem I (endocrine & urology)',
         exams: { theory: '2026-12-26', osce: ['2026-12-27', '2026-12-28'] },
         sessions: [
@@ -38,7 +38,7 @@
       },
       {
         id: 'child', name: 'Child Health Problems I', short: 'Child Health',
-        color: '#2f6fd0', soft: '#d9e6fb',
+        color: '#2f6fd0', soft: '#1b2d63',
         codes: 'CHP 404 · CWH 725', subtitle: 'Child & Women Health I (Pediatric)',
         exams: { theory: '2027-01-02', osce: ['2027-01-03', '2027-01-04'] },
         sessions: [
@@ -54,7 +54,7 @@
       {
         id: 'med', name: 'Medicine & Integrated Problems I', short: 'Medicine',
         detail: 'Endocrinology, Nephrology, Oncology',
-        color: '#e9a823', soft: '#fbecc6',
+        color: '#e9a823', soft: '#4a3d14',
         codes: 'MIP 402 · MED 724', subtitle: 'Medicine & Integrated Problems I (endocrine & nephrology)',
         exams: { theory: '2027-01-09', osce: ['2027-01-10', '2027-01-11'] },
         sessions: [
@@ -68,7 +68,7 @@
       },
       {
         id: 'women', name: 'Women Health Problems I', short: "Women's Health",
-        color: '#d6336c', soft: '#fbd3e0',
+        color: '#d6336c', soft: '#4a1a3a',
         codes: 'WPH 403 · CWH 725', subtitle: 'Child & Women Health I (Gynecology)',
         exams: { theory: '2027-01-16', osce: ['2027-01-17', '2027-01-18'] },
         sessions: [
@@ -707,7 +707,7 @@ if (typeof document !== 'undefined') (function (C) {
 
   /* ---------- helpers ---------- */
   function mod(id) { return C.MODULE_BY_ID[id] || null; }
-  function moduleVars(m) { return m ? '--mc:' + m.color + ';--ms:' + m.soft + ';' : '--mc:#221c1e;--ms:#efe6d4;'; }
+  function moduleVars(m) { return m ? '--mc:' + m.color + ';--ms:' + m.soft + ';' : '--mc:#aab3d6;--ms:#16214a;'; }
   function badge(n) { return '<span class="num-badge" aria-hidden="true">' + (n < 10 ? '0' : '') + n + '</span>'; }
   function sticker(id, cls) { return '<svg class="sticker ' + (cls || '') + '" viewBox="0 0 48 48" aria-hidden="true"><use href="#' + id + '"/></svg>'; }
   function icon(id) { return '<svg class="ic" aria-hidden="true"><use href="#' + id + '"/></svg>'; }
@@ -782,7 +782,7 @@ if (typeof document !== 'undefined') (function (C) {
       '<path d="M32 3 L60 14 V37 C60 53 48 64 32 69 C16 64 4 53 4 37 V14 Z" fill="' + m.color + '" stroke="#151112" stroke-width="3.5" stroke-linejoin="round"/>' +
       '<path d="M32 11 L52.5 19 V37 C52.5 48.5 44 57 32 61.5 C20 57 11.5 48.5 11.5 37 V19 Z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/>' +
       '<path d="M4 14 L60 14" stroke="rgba(0,0,0,.18)" stroke-width="0"/>' +
-      '<text x="32" y="48" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="31" fill="#fff" stroke="#151112" stroke-width="1.4" paint-order="stroke">' + esc(m.short.charAt(0)) + '</text></svg>';
+      '<text x="32" y="48" text-anchor="middle" font-family="Bangers, Impact, sans-serif" font-size="31" fill="#fff" stroke="#151112" stroke-width="1.4" paint-order="stroke">' + esc(m.short.charAt(0)) + '</text></svg>';
   }
   function typeChip(type) { return '<span class="xtype x-' + type.toLowerCase() + '">' + type + '</span>'; }
   function timeRange(s) { return C.fmtTime(s.start) + (s.end ? '–' + C.fmtTime(s.end) : ''); }
@@ -836,7 +836,7 @@ if (typeof document !== 'undefined') (function (C) {
           '<path d="M' + x + ' ' + y + ' l' + s * .3 + ' -' + s * .24 + ' h' + s + ' l-' + s * .3 + ' ' + s * .24 + ' Z" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
           '<path d="M' + (x + s) + ' ' + y + ' l' + s * .3 + ' -' + s * .24 + ' v' + s + ' l-' + s * .3 + ' ' + s * .24 + ' Z" fill="' + INK + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
           '<rect x="' + x + '" y="' + y + '" width="' + s + '" height="' + s + '" fill="' + col + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
-          '<text x="' + (x + s / 2) + '" y="' + (y + s * .78) + '" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="' + s * .72 + '" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="3" paint-order="stroke">' + letter + '</text></g>';
+          '<text x="' + (x + s / 2) + '" y="' + (y + s * .78) + '" text-anchor="middle" font-family="Bangers, Impact, sans-serif" font-size="' + s * .72 + '" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="3" paint-order="stroke">' + letter + '</text></g>';
       };
       return '<svg class="art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
         '<circle cx="300" cy="96" r="70" fill="#7fd9c4"/>' +
@@ -911,7 +911,7 @@ if (typeof document !== 'undefined') (function (C) {
       if (rnd() < .56) d += path; else d2 += path;
       a += w + gap;
     }
-    g.innerHTML = '<path d="' + d + '" fill="#e1452c"/><path d="' + d2 + '" fill="#151112"/>';
+    g.innerHTML = '<path d="' + d + '" fill="#e1452c"/><path d="' + d2 + '" fill="#2a1f8f"/>';
   }
   function buildSplat() {
     var g = $('#splat'); if (!g || g.childNodes.length) return;
@@ -921,7 +921,7 @@ if (typeof document !== 'undefined') (function (C) {
       var dist = 170 + Math.pow(rnd(), .8) * 400;
       var x = Math.cos(ang) * dist, y = Math.sin(ang) * dist * .85;
       var r = rnd() < .18 ? 18 + rnd() * 26 : 3 + rnd() * 11;
-      var col = rnd() < .66 ? '#151112' : '#e1452c';
+      var col = rnd() < .66 ? '#3a2aa8' : '#ff3d9a';
       if (r > 16) {
         var d = '', n = 9 + Math.floor(rnd() * 5);
         for (var k = 0; k <= n; k++) {

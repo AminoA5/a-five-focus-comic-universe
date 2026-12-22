@@ -1,11 +1,11 @@
 /* STREAK motion engine styles — bible v1 palette */
 .sm-stage {
   --hero-blue: #1d4e9e; --hero-blue-dk: #143970; --power-red: #d81b15;
-  --navy: #142541; --paper: #faead0; --white: #fff;
+  --navy: #142541; --paper: #0f1a46; --white: #fff;
   position: relative; overflow: hidden; isolation: isolate;
   aspect-ratio: 4 / 5; width: 100%;
-  background: var(--paper);
-  border: 4px solid var(--navy); border-radius: 6px;
+  background: radial-gradient(rgba(255,255,255,.07) 1.2px, transparent 1.6px) 0 0/12px 12px, radial-gradient(70% 55% at 60% 30%, rgba(122,77,255,.45), transparent 70%), var(--paper);
+  border: 4px solid #2b3a7a; border-radius: 6px;
   box-shadow: 6px 6px 0 var(--navy);
   contain: layout paint;
   user-select: none; -webkit-user-select: none;
@@ -14,9 +14,9 @@
 .sm-bg {
   position: absolute; inset: 0; z-index: 0;
   background:
-    radial-gradient(circle at 50% 42%, rgba(255,255,255,.95) 0 18%, rgba(255,255,255,0) 52%),
-    radial-gradient(circle, rgba(29,78,158,.28) 1.4px, transparent 1.8px) 0 0 / 9px 9px,
-    linear-gradient(160deg, #fff4df 0%, var(--paper) 55%, #f3d6aa 100%);
+    radial-gradient(circle at 50% 42%, rgba(122,77,255,.55) 0 12%, rgba(122,77,255,0) 58%),
+    radial-gradient(circle, rgba(255,255,255,.10) 1.4px, transparent 1.8px) 0 0 / 9px 9px,
+    linear-gradient(160deg, #1a2a66 0%, var(--paper) 55%, #2a1650 100%);
 }
 .sm-stage.focus .sm-bg {
   background:
