@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>A Five Focus — Semester Seven</title>
-  <meta name="claude:search" content="A comic-book study app for a semester of medical final exams, opening on a scroll-driven animated comic. An original red-and-blue superhero, STREAK, evolves through five stages as lectures are completed. Tabs: Missions (hero, progress, Smart Suggestions with adjustable weights), Lectures by subject, exam rounds, a focus timer and settings. Red, blue and cream with halftone dots, ink outlines and speech bubbles.">
+  <meta name="claude:search" content="A comic-book study app for a semester of medical final exams. An original superhero, STREAK, leaps into a night city of four exam towers; each tower opens today's mission with lectures to tick. Tabs: Missions with Smart Suggestions, Lectures by subject, exam rounds, a focus timer and settings. Original synthesised music and sound effects.">
   <meta name="description" content="A Five Focus: lecture progress by subject, Smart Suggestions, every exam round and a focus timer, with the hero STREAK.">
   <meta name="theme-color" content="#070b1f">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="streak-motion.css">
 <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="world/world.css">
 </head>
 <body>
 
@@ -59,177 +60,15 @@
 
 <a class="skip-link" href="#main">Skip to content</a>
 
-<!-- ===================== STORY: three scroll-driven comic scenes ===================== -->
-<div class="story" id="story">
-
-  <!-- SCENE 1 · Cold open: ink-poster cover. Scroll pushes the camera in, the hero winds up and punches. -->
-  <section class="scene s1" id="top" data-scene="s1" data-mood="calm" aria-labelledby="storyTitle">
-    <div class="stage">
-      <div class="s1-cam">
-        <svg class="s1-rays" viewBox="-1000 -1000 2000 2000" aria-hidden="true"><g class="rays-spin"><g id="rays"></g></g></svg>
-        <svg class="s1-splat" viewBox="-600 -600 1200 1200" aria-hidden="true"><g id="splat"></g></svg>
-
-        <div class="s1-word s1-back" aria-hidden="true">Semester</div>
-
-        <div class="streak-s1" id="streakS1" data-pose="heroic" aria-hidden="true">
-          <img data-p="heroic" src="assets/pose-heroic.webp" alt="" decoding="async" draggable="false">
-          <img data-p="dash" src="assets/pose-dash.webp" alt="" decoding="async" draggable="false">
-          <img data-p="leap" src="assets/pose-leap.webp" alt="" decoding="async" draggable="false">
-        </div>
-
-        <div class="s1-word s1-front" aria-hidden="true">Seven</div>
-
-        <div class="balloon" aria-hidden="true"><span>Let’s go!</span></div>
-        <div class="s1-face" id="s1Face" data-face="confident" aria-hidden="true">
-          <img data-f="confident" src="assets/face-confident.webp" alt="" decoding="async">
-          <img data-f="excited" src="assets/face-excited.webp" alt="" decoding="async">
-          <img data-f="focused" src="assets/face-focused.webp" alt="" decoding="async">
-          <span class="s1-face-tag">STREAK</span>
-        </div>
-
-        
-
-        <div class="sfx sfx-pow" aria-hidden="true">
-          <svg viewBox="0 0 200 160"><path d="M100 4 L118 44 L160 14 L150 58 L196 62 L158 88 L190 122 L142 116 L138 156 L108 124 L76 154 L70 114 L22 128 L46 92 L4 70 L50 58 L36 16 L80 40 Z"/></svg>
-          <span>Pow!</span>
-        </div>
-      </div>
-
-      <header class="masthead">
-        <span class="credit">Made by Amino</span>
-        <span class="masthead-meta">Fall 2026 — 2027 · Final &amp; Practical</span>
-        <a class="skip-story" href="#missions" data-goto="missions">Skip to missions <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </header>
-
-      <h1 class="sr-only" id="storyTitle">Semester Seven — A Five Focus</h1>
-
-      <div class="caps" aria-hidden="true">
-        <p class="cap cap-1"><b>Issue #07</b> · Meet STREAK</p>
-        <p class="cap cap-2">Four finals.</p>
-        <p class="cap cap-3">Twenty-three rounds.</p>
-        <p class="cap cap-4">One hero: STREAK.</p>
-      </div>
-
-      <p class="side-label" aria-hidden="true">Semester Seven — Issue 07 — 2026/27</p>
-      <p class="scene-no" aria-hidden="true"><b>01</b> / 03</p>
-      <div class="scroll-cue" aria-hidden="true"><span>Scroll</span><i></i></div>
-      <div class="s1-flash" aria-hidden="true"></div>
-    </div>
-  </section>
-
-  <!-- SCENE 2 · The four finals: vertical scroll drives a horizontal run of comic panels -->
-  <section class="scene s2" data-scene="s2" aria-label="The four finals">
-    <div class="stage">
-      <p class="side-label" aria-hidden="true">Chapter 02 — The four finals</p>
-      <p class="scene-no" aria-hidden="true"><b>02</b> / 03</p>
-      <img class="s2-streak" id="s2Streak" data-pose="heroic" src="assets/pose-heroic.webp" alt="" decoding="async" draggable="false" aria-hidden="true">
-      <div class="track" id="track">
-        <article class="panel p-intro">
-          <p class="cap">Chapter 02</p>
-          <h2 class="p-intro-title"><span>The</span><span>four</span><span>finals</span></h2>
-          <p class="p-intro-sub">STREAK has four bosses to beat, one after another. Each one gets its own day count, theory time and OSCE days.</p>
-          <p class="p-intro-go" aria-hidden="true">Keep scrolling <svg><use href="#i-arrow"/></svg></p>
-        </article>
-        <div class="issue-row" id="issueRow"><!-- 4 exam panels, filled by app.js --></div>
-        <article class="panel p-next">
-          <p class="cap">Up next</p>
-          <aside class="next-panel" aria-live="polite" id="nextPanel"><!-- filled by app.js --></aside>
-          <dl class="stat-strip" id="statStrip"><!-- filled by app.js --></dl>
-        </article>
-      </div>
-      <div class="s2-bar" aria-hidden="true"><i></i></div>
-    </div>
-  </section>
-
-  <!-- SCENE 3 · Night city: the camera finds the one lit window, then the page opens from it -->
-  <section class="scene s3" data-scene="s3" aria-label="Tonight’s mission">
-    <div class="stage">
-      <div class="s3-cam">
-        <div class="s3-sky"></div>
-        <svg class="s3-layer s3-moon" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <circle cx="1180" cy="250" r="128" fill="#f6e7c8"/>
-          <circle cx="1180" cy="250" r="128" fill="url(#s3-ht)"/>
-          <circle cx="1140" cy="220" r="22" fill="#e9d2a8"/><circle cx="1220" cy="300" r="14" fill="#e9d2a8"/><circle cx="1206" cy="200" r="9" fill="#e9d2a8"/>
-        </svg>
-        <div class="s3-marquee" aria-hidden="true"><span>Study · Rest · Repeat · Study · Rest · Repeat ·</span></div>
-        <svg class="s3-layer s3-far" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <defs>
-            <pattern id="s3-ht" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><circle cx="4.5" cy="4.5" r="2" fill="#151112" opacity=".18"/></pattern>
-          </defs>
-          <g class="clouds">
-            <path d="M-100 330 h380 a26 26 0 0 0 0 -52 h-90 a34 34 0 0 0 -64 -10 h-226 Z" fill="#4c86d8" opacity=".35"/>
-            <path d="M600 210 h300 a22 22 0 0 0 0 -44 h-70 a30 30 0 0 0 -56 -8 h-174 Z" fill="#f37aa0" opacity=".35"/>
-            <path d="M1300 420 h340 a24 24 0 0 0 0 -48 h-80 a30 30 0 0 0 -58 -8 h-202 Z" fill="#4c86d8" opacity=".3"/>
-          </g>
-          <g id="skyFar"></g>
-        </svg>
-        <svg class="s3-layer s3-mid" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <g id="skyMid"></g>
-          <g class="palm" style="--d:0s"><path d="M210 1000 C214 900 222 820 240 744" stroke="#151112" stroke-width="14" fill="none"/><g class="palm-top" transform="translate(240 744)"><path d="M0 0 C-40 -30 -90 -24 -120 6 C-80 -8 -40 -4 0 0 Z M0 0 C-20 -50 -70 -70 -110 -60 C-60 -46 -26 -26 0 0 Z M0 0 C30 -50 80 -60 116 -40 C70 -38 32 -24 0 0 Z M0 0 C44 -16 96 -4 120 30 C80 12 40 6 0 0 Z M0 0 C6 -50 30 -86 60 -96 C34 -60 16 -30 0 0 Z" fill="#151112"/></g></g>
-          <g class="palm" style="--d:-1.4s"><path d="M1420 1000 C1414 910 1402 840 1384 776" stroke="#151112" stroke-width="12" fill="none"/><g class="palm-top" transform="translate(1384 776)"><path d="M0 0 C-40 -30 -90 -24 -120 6 C-80 -8 -40 -4 0 0 Z M0 0 C-20 -50 -70 -70 -110 -60 C-60 -46 -26 -26 0 0 Z M0 0 C30 -50 80 -60 116 -40 C70 -38 32 -24 0 0 Z M0 0 C44 -16 96 -4 120 30 C80 12 40 6 0 0 Z M0 0 C6 -50 30 -86 60 -96 C34 -60 16 -30 0 0 Z" fill="#151112"/></g></g>
-        </svg>
-        <svg class="s3-layer s3-front" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <!-- the building -->
-          <path d="M540 1000 V380 L600 350 H1000 L1060 380 V1000 Z" fill="#151112"/>
-          <path d="M560 372 H1040" stroke="#4c86d8" stroke-width="4" opacity=".6"/>
-          <g fill="#2b1f33"><rect x="580" y="800" width="90" height="120"/><rect x="930" y="800" width="90" height="120"/><rect x="580" y="430" width="40" height="70"/><rect x="980" y="430" width="40" height="70"/></g>
-          <rect class="s3-lit" x="930" y="800" width="90" height="120" fill="#f5d54a" opacity=".0"/>
-          <!-- the window -->
-          <g class="s3-window-g">
-            <rect id="s3Window" x="640" y="450" width="320" height="280" fill="#3a1f3d"/>
-            <rect class="s3-warm" x="640" y="450" width="320" height="280" fill="#f5d54a"/>
-            <path class="s3-cone" d="M900 520 L760 730 H960 V600 Z" fill="#fff3b0"/>
-            <!-- shelf + books -->
-            <g class="s3-room">
-              <path d="M660 520 H780" stroke="#151112" stroke-width="6"/>
-              <rect x="668" y="488" width="12" height="32" fill="#e1452c"/><rect x="684" y="492" width="10" height="28" fill="#1d4e9e"/><rect x="698" y="486" width="14" height="34" fill="#151112"/><rect x="716" y="494" width="10" height="26" fill="#d6336c"/>
-              <!-- STREAK studies with his holographic book -->
-              <image class="s3-streak" href="assets/pose-study.webp" x="722" y="476" width="212" height="240" preserveAspectRatio="xMidYMax meet"/>
-              <!-- desk, book, mug, lamp -->
-              <rect x="640" y="706" width="320" height="24" fill="#151112"/>
-              <path d="M840 706 L870 690 L930 690 L930 706 Z" fill="#f2ead9" stroke="#151112" stroke-width="4"/>
-              <path class="s3-page" d="M885 704 L885 690 L928 690 L928 704 Z" fill="#fbf6ea" stroke="#151112" stroke-width="3"/>
-              <g class="s3-mug"><rect x="668" y="676" width="28" height="30" rx="3" fill="#e1452c" stroke="#151112" stroke-width="4"/><path d="M696 684 h8 a6 6 0 0 1 0 14 h-8" fill="none" stroke="#151112" stroke-width="4"/>
-                <path class="steam" pathLength="1" d="M676 670 C670 656 684 648 678 634" stroke="#fbf6ea" stroke-width="4" fill="none"/><path class="steam" pathLength="1" style="--d:.6s" d="M688 670 C682 656 696 648 690 630" stroke="#fbf6ea" stroke-width="4" fill="none"/></g>
-              <g class="s3-lamp"><path d="M940 706 V640 L900 520" stroke="#151112" stroke-width="8" fill="none"/><path d="M872 506 L920 494 L930 528 L886 540 Z" fill="#151112"/><circle class="s3-bulb" cx="902" cy="528" r="7" fill="#fff3b0"/></g>
-            </g>
-            <!-- frame + curtain + sill -->
-            <rect x="640" y="450" width="320" height="280" fill="none" stroke="#f2ead9" stroke-width="12"/>
-            <path d="M646 456 H700 C690 540 700 640 690 724 H646 Z" fill="#d6336c" stroke="#151112" stroke-width="4"/>
-            <rect x="620" y="730" width="360" height="22" fill="#f2ead9" stroke="#151112" stroke-width="5"/>
-            <g class="s3-plant"><path d="M930 728 C926 700 940 684 952 676 M940 728 C946 704 962 696 972 698 M934 726 C924 708 912 704 900 706" stroke="#1d4e9e" stroke-width="7" fill="none"/><rect x="922" y="714" width="30" height="16" fill="#e1452c" stroke="#151112" stroke-width="4"/></g>
-          </g>
-          <path d="M0 1000 V940 H540 V1000 Z M1060 1000 V950 H1600 V1000 Z" fill="#151112"/>
-        </svg>
-      </div>
-
-      <div class="sfx sfx-click" aria-hidden="true">
-        <svg viewBox="0 0 200 160"><path d="M100 4 L118 44 L160 14 L150 58 L196 62 L158 88 L190 122 L142 116 L138 156 L108 124 L76 154 L70 114 L22 128 L46 92 L4 70 L50 58 L36 16 L80 40 Z"/></svg>
-        <span>Click!</span>
-      </div>
-
-      <div class="caps caps-night" aria-hidden="true">
-        <p class="cap cap-a">Meanwhile — 2:14 a.m.</p>
-        <p class="cap cap-b">The city sleeps. One window doesn’t.</p>
-      </div>
-
-      <div class="mission">
-        <div class="mission-inner">
-          <p class="kicker"><span class="kicker-tag">Tonight’s mission</span> Chapter 03</p>
-          <h2 class="mission-title"><span class="ml">Study smart.</span><span class="ml">Rest hard.</span><span class="ml ml-red">Pass all four.</span></h2>
-          <p class="cover-sub" id="coverSub">Four exams · twenty-three rounds · twelve exam days · 26 Dec 2026 – 18 Jan 2027</p>
-          <div class="cover-cta">
-            <a class="btn btn-hero" href="#missions" data-goto="missions">Start a mission <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <a class="btn btn-ghost" href="#exams" data-goto="exams">Exam schedule</a>
-          </div>
-        </div>
-      </div>
-
-      <p class="side-label" aria-hidden="true">Chapter 03 — The mission</p>
-      <p class="scene-no" aria-hidden="true"><b>03</b> / 03</p>
-    </div>
-  </section>
-</div>
+<header class="home-top" id="top">
+  <div class="home-brand">
+    <p class="home-kicker">Semester Seven · 2026/27</p>
+    <h1 class="home-title">A Five Focus</h1>
+    <p><span class="credit">Made by Amino</span></p>
+    <button class="btn btn-hero" id="btnWorld" type="button">Enter your world <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+  </div>
+  <aside class="next-panel" aria-live="polite" id="nextPanel"></aside>
+</header>
 
 <nav class="tabs" role="tablist" aria-label="Sections">
   <button class="tab" role="tab" id="tab-missions" aria-controls="view-missions" data-view="missions" aria-selected="true">Missions</button>
@@ -385,7 +224,70 @@
 
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
+<div id="world" hidden role="application" aria-label="STREAK’s world">
+<canvas id="c" role="img" aria-label="STREAK leaps from a rooftop over the city at sunset"></canvas>
+<div class="vig"></div>
+<div id="copy">
+  <h1><span>YOUR STORY.</span><span>YOUR MISSIONS.</span><span>YOUR EVOLUTION.</span></h1>
+  <button id="go">ENTER YOUR WORLD &rsaquo;</button>
+</div>
+<div id="two" hidden>
+  <div id="signs"></div>
+  <p id="cap"><b>CHAPTER 2 · THE FOUR TOWERS</b><span>Pick your first target</span></p>
+  <nav id="chips" aria-label="Exam towers"></nav>
+  <aside id="panel" hidden aria-labelledby="pn">
+    <button id="shut" aria-label="Close">×</button>
+    <h2 id="pn"></h2>
+    <p class="days" id="pd"></p>
+    <p class="when" id="pw"></p>
+    <h3>FIRST TARGETS</h3>
+    <ol id="pl"></ol>
+    <p class="pace" id="pp"></p>
+    <button id="start">START MISSION &rsaquo;</button>
+  </aside>
+</div>
+<div id="mission" hidden>
+  <div class="wrap">
+    <header>
+      <button id="mleave">&lsaquo; TOWERS</button>
+      <div style="flex:1;min-width:230px"><h1 id="mhead"></h1><p id="msub"></p></div>
+    </header>
+    <div id="mbody">
+      <aside id="coach">
+        <img id="face" alt="STREAK">
+        <p id="say" aria-live="polite"></p>
+        <div><div id="power"></div><p id="count"></p></div>
+      </aside>
+      <div>
+        <div id="grid"></div>
+        <button id="more" hidden>ONE MORE ROUND +</button>
+        <p id="mnote"></p>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="win" hidden role="dialog" aria-labelledby="wh">
+  <h2 id="wh">MISSION<br>COMPLETE!</h2>
+  <img src="world/img/victory.webp" loading="lazy" alt="STREAK flying">
+  <p id="wsub"></p>
+  <div class="row"><button id="wtowers">BACK TO THE TOWERS</button><button id="wmore">ONE MORE ROUND +</button></div>
+</div>
+<div id="wipe" aria-hidden="true"></div>
+<div id="wbar">
+  <button id="replay" type="button">REPLAY</button>
+  <button id="again" type="button" hidden>REPLAY</button>
+  <button id="toapp" type="button">PLANNER</button>
+  <button id="snd" type="button">SOUND</button>
+</div>
+<div id="load">LOADING…</div>
+</div>
+
 <script src="streak-motion.js"></script>
 <script src="app.js"></script>
+<script src="world/audio.js"></script>
+<script src="world/mission.js"></script>
+<script src="world/intro.js"></script>
+<script src="world/towers.js"></script>
+<script src="world/world.js"></script>
 </body>
 </html>

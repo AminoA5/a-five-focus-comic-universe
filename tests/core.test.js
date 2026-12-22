@@ -1,5 +1,5 @@
 const assert = require('assert');
-const C = require('/home/user/study-planner/app.js');
+const C = require('../app.js');
 const { D, Timer, CONFIG } = C;
 let passed = 0;
 function test(name, fn) { try { fn(); passed++; console.log('  ok  ' + name); } catch (e) { console.log('  FAIL ' + name + '\n       ' + e.message); process.exitCode = 1; } }

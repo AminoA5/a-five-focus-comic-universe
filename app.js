@@ -738,18 +738,6 @@ if (typeof document !== 'undefined') (function (C) {
     $$('[data-count]', scope).forEach(function (el) { countUp(el, Number(el.getAttribute('data-count'))); });
   }
   // Story numbers count up the first time they slide into view
-  function watchCounts(scope) {
-    var els = $$('[data-count]', scope);
-    if (!('IntersectionObserver' in window) || reduceMotion.matches) { els.forEach(function (el) { countUp(el, Number(el.getAttribute('data-count'))); }); return; }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        io.unobserve(en.target);
-        countUp(en.target, Number(en.target.getAttribute('data-count')));
-      });
-    }, { threshold: .6 });
-    els.forEach(function (el) { io.observe(el); });
-  }
   function setCount(el, to) {
     if (!el) return;
     var from = parseInt(el.textContent, 10);
@@ -794,370 +782,12 @@ if (typeof document !== 'undefined') (function (C) {
   }
   // Short summary of one module's rounds on a date, e.g. "9:15–12:05 · SAQ + 3 MCQ rounds"
   /* ===================================================================
-     STORY ART: one animated illustration per exam panel.
-     Every actor reads --a (0 → 1, how far its panel has slid in), so the
-     drawing happens as you scroll; idle loops keep it alive afterwards.
-     =================================================================== */
-  var INK = '#151112', CREAM = '#f2ead9';
-  function rays(cx, cy, col, n) {
-    var out = '';
-    for (var i = 0; i < n; i++) {
-      var a0 = i * 360 / n, a1 = a0 + 360 / n * .45, r = 700;
-      var p = function (a) { var t = a * Math.PI / 180; return (cx + Math.cos(t) * r).toFixed(1) + ' ' + (cy + Math.sin(t) * r).toFixed(1); };
-      out += 'M' + cx + ' ' + cy + ' L' + p(a0) + ' L' + p(a1) + ' Z ';
-    }
-    return '<g class="a-spin"><path d="' + out + '" fill="' + col + '"/></g>';
-  }
-  var ART = {
-    surg: function () {
-      var stitches = '';
-      [[126, 160], [160, 152], [194, 148], [228, 148], [262, 152], [294, 160]].forEach(function (p, i) {
-        stitches += '<g class="a-stitch" style="--i:' + i + '"><path class="ink" stroke-width="4" d="M' + (p[0] - 7) + ' ' + (p[1] - 12) + ' L' + (p[0] + 7) + ' ' + (p[1] + 12) + ' M' + (p[0] + 7) + ' ' + (p[1] - 12) + ' L' + (p[0] - 7) + ' ' + (p[1] + 12) + '"/></g>';
-      });
-      return '<svg class="art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-        rays(330, 40, '#c93a22', 22) +
-        '<g transform="rotate(-7 210 160)">' +
-          '<rect x="54" y="92" width="300" height="146" rx="22" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="6"/>' +
-          '<path d="M74 110 C120 100 160 98 200 100" class="ink" stroke-width="3" opacity=".35"/>' +
-          '<path d="M100 166 C160 146 250 146 316 166" class="ink" stroke-width="3" stroke-dasharray="7 9" opacity=".45"/>' +
-          '<path class="draw" pathLength="1" style="--d0:.12;--sp:1.5" d="M100 166 C160 146 250 146 316 166" fill="none" stroke="#b5321d" stroke-width="8" stroke-linecap="round"/>' +
-          stitches +
-        '</g>' +
-        '<g class="a-scalpel"><g transform="translate(312 142) rotate(-28)">' +
-          '<path d="M0 0 C10 -16 34 -24 58 -20 L58 -6 Z" fill="#d9d2c4" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
-          '<rect x="56" y="-16" width="120" height="14" rx="5" fill="' + INK + '"/>' +
-          '<path d="M70 -12 H166" stroke="#e1452c" stroke-width="3"/>' +
-        '</g></g>' +
-        '</svg><span class="art-sfx">Slice!</span>';
-    },
-    child: function () {
-      var block = function (x, y, s, col, letter, i) {
-        return '<g class="a-block" style="--i:' + i + '">' +
-          '<path d="M' + x + ' ' + y + ' l' + s * .3 + ' -' + s * .24 + ' h' + s + ' l-' + s * .3 + ' ' + s * .24 + ' Z" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
-          '<path d="M' + (x + s) + ' ' + y + ' l' + s * .3 + ' -' + s * .24 + ' v' + s + ' l-' + s * .3 + ' ' + s * .24 + ' Z" fill="' + INK + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
-          '<rect x="' + x + '" y="' + y + '" width="' + s + '" height="' + s + '" fill="' + col + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
-          '<text x="' + (x + s / 2) + '" y="' + (y + s * .78) + '" text-anchor="middle" font-family="Bangers, Impact, sans-serif" font-size="' + s * .72 + '" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="3" paint-order="stroke">' + letter + '</text></g>';
-      };
-      return '<svg class="art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-        '<circle cx="300" cy="96" r="70" fill="#7fd9c4"/>' +
-        '<path d="M0 262 H400" stroke="' + INK + '" stroke-width="6"/>' +
-        '<g class="a-balloon"><path d="M318 186 C312 210 326 230 318 262" class="ink" stroke-width="3"/>' +
-          '<ellipse cx="318" cy="140" rx="38" ry="46" fill="#e1452c" stroke="' + INK + '" stroke-width="5"/>' +
-          '<path d="M302 116 C306 106 314 102 322 102" stroke="' + CREAM + '" stroke-width="6" fill="none" stroke-linecap="round"/>' +
-          '<path d="M312 186 h12 l-6 -8 Z" fill="' + INK + '"/></g>' +
-        block(70, 186, 74, '#e9a823', 'A', 0) + block(150, 186, 74, '#d6336c', 'B', 1) + block(110, 104, 74, '#1d4e9e', 'C', 2) +
-        '<path class="a-twinkle" style="--dl:.4s" d="M44 70 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6 Z" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="3"/>' +
-        '</svg><span class="art-sfx">Boing!</span>';
-    },
-    med: function () {
-      var grid = '';
-      for (var x = 0; x <= 400; x += 25) grid += 'M' + x + ' 0 V300 ';
-      for (var y = 0; y <= 300; y += 25) grid += 'M0 ' + y + ' H400 ';
-      return '<svg class="art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-        '<path d="' + grid + '" stroke="#b57d0c" stroke-width="1.5" opacity=".45"/>' +
-        '<g class="a-orbit">' +
-          '<g transform="translate(66 66) rotate(-30)"><rect x="-22" y="-10" width="44" height="20" rx="10" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="4"/><path d="M0 -10 V10" stroke="' + INK + '" stroke-width="4"/><rect x="0" y="-10" width="22" height="20" rx="0" fill="#e1452c" opacity=".9"/></g>' +
-          '<g transform="translate(234 234) rotate(20)"><rect x="-22" y="-10" width="44" height="20" rx="10" fill="#1d4e9e" stroke="' + INK + '" stroke-width="4"/><path d="M0 -10 V10" stroke="' + INK + '" stroke-width="4"/></g>' +
-        '</g>' +
-        '<g class="a-heart">' +
-          '<path d="M134 70 C132 54 140 44 152 42 M164 70 C166 50 180 40 196 40" stroke="' + INK + '" stroke-width="16" fill="none" stroke-linecap="round"/>' +
-          '<path d="M134 70 C132 54 140 44 152 42 M164 70 C166 50 180 40 196 40" stroke="#e1452c" stroke-width="8" fill="none" stroke-linecap="round"/>' +
-          '<path d="M150 236 C78 194 62 132 92 100 C114 78 140 84 150 106 C160 84 188 78 210 100 C240 132 222 194 150 236 Z" fill="#e1452c" stroke="' + INK + '" stroke-width="6" stroke-linejoin="round"/>' +
-          '<path d="M150 236 C196 206 222 168 214 126 C200 170 178 200 150 236 Z" fill="#b5321d"/>' +
-          '<path d="M104 118 C112 104 126 100 136 104" stroke="' + CREAM + '" stroke-width="7" fill="none" stroke-linecap="round"/>' +
-          '<path d="M150 108 C146 140 156 170 150 200" class="ink" stroke-width="4"/>' +
-        '</g>' +
-        '<path class="draw" pathLength="1" style="--d0:.08;--sp:1.4" d="M0 250 H120 L134 250 L146 222 L160 284 L176 196 L192 262 L204 250 H270 L282 240 L294 250 H400" fill="none" stroke="' + INK + '" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>' +
-        '</svg><span class="art-sfx">Thump!</span>';
-    },
-    women: function () {
-      var petals = '';
-      for (var i = 0; i < 8; i++) {
-        petals += '<g transform="rotate(' + i * 45 + ')"><ellipse class="a-petal" style="--i:' + i + '" cx="0" cy="-46" rx="22" ry="44" fill="' + (i % 2 ? '#f37aa0' : CREAM) + '" stroke="' + INK + '" stroke-width="5"/></g>';
-      }
-      return '<svg class="art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-        '<g class="a-float"><path d="M330 34 A58 58 0 1 0 352 140 A46 46 0 1 1 330 34 Z" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="5"/></g>' +
-        '<path class="draw" pathLength="1" style="--d0:.05;--sp:2" d="M160 300 C156 260 170 230 162 196" fill="none" stroke="' + INK + '" stroke-width="12" stroke-linecap="round"/>' +
-        '<path class="draw" pathLength="1" style="--d0:.05;--sp:2" d="M160 300 C156 260 170 230 162 196" fill="none" stroke="#1d4e9e" stroke-width="6" stroke-linecap="round"/>' +
-        '<path class="draw" pathLength="1" style="--d0:.2;--sp:2" d="M160 262 C126 252 104 236 96 214 C124 214 148 230 160 262 Z" fill="#1d4e9e" stroke="' + INK + '" stroke-width="5"/>' +
-        '<g transform="translate(162 138)">' + petals + '<circle r="24" fill="#f5d54a" stroke="' + INK + '" stroke-width="5"/><circle r="9" fill="#e9a823"/></g>' +
-        '<path class="a-twinkle" style="--dl:0s" d="M290 190 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6 Z" fill="#f5d54a" stroke="' + INK + '" stroke-width="3"/>' +
-        '<path class="a-twinkle" style="--dl:.8s" d="M60 60 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="3"/>' +
-        '<path class="a-twinkle" style="--dl:1.5s" d="M250 64 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="3"/>' +
-        '</svg><span class="art-sfx">Bloom!</span>';
-    }
-  };
-
-  /* ===================================================================
-     STORY ENGINE: native scroll drives three pinned scenes.
-     Each scene's progress (0 → 1) is smoothed and turned into CSS
-     variables; the SVG actors read them.
-     =================================================================== */
-  function seeded(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
-  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-  function seg(p, a, b) { return clamp01((p - a) / (b - a)); }
-  function easeIO(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
-  function backOut(t) { var c = 1.9; return t <= 0 ? 0 : 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }
-  var SVGNS = 'http://www.w3.org/2000/svg';
-
-  function buildRays() {
-    var g = $('#rays'); if (!g || g.childNodes.length) return;
-    var rnd = seeded(11), a = 0, d = '', d2 = '';
-    while (a < 360) {
-      var w = 2.2 + rnd() * 7.5, gap = 1.2 + rnd() * 5.5, r0 = 70 + rnd() * 200, r1 = 1450;
-      var pt = function (deg, r) { var t = deg * Math.PI / 180; return (Math.cos(t) * r).toFixed(0) + ' ' + (Math.sin(t) * r).toFixed(0); };
-      var path = 'M' + pt(a + w * .46, r0) + ' L' + pt(a, r1) + ' L' + pt(a + w, r1) + ' L' + pt(a + w * .54, r0) + 'Z';
-      if (rnd() < .56) d += path; else d2 += path;
-      a += w + gap;
-    }
-    g.innerHTML = '<path d="' + d + '" fill="#e1452c"/><path d="' + d2 + '" fill="#2a1f8f"/>';
-  }
-  function buildSplat() {
-    var g = $('#splat'); if (!g || g.childNodes.length) return;
-    var rnd = seeded(29), html = '';
-    for (var i = 0; i < 52; i++) {
-      var ang = (rnd() < .72 ? 130 + rnd() * 120 : rnd() * 360) * Math.PI / 180;
-      var dist = 170 + Math.pow(rnd(), .8) * 400;
-      var x = Math.cos(ang) * dist, y = Math.sin(ang) * dist * .85;
-      var r = rnd() < .18 ? 18 + rnd() * 26 : 3 + rnd() * 11;
-      var col = rnd() < .66 ? '#3a2aa8' : '#ff3d9a';
-      if (r > 16) {
-        var d = '', n = 9 + Math.floor(rnd() * 5);
-        for (var k = 0; k <= n; k++) {
-          var t = k / n * Math.PI * 2, rr = r * (k % 2 ? .62 + rnd() * .25 : 1 + rnd() * .5);
-          d += (k ? 'L' : 'M') + (x + Math.cos(t) * rr).toFixed(1) + ' ' + (y + Math.sin(t) * rr).toFixed(1);
-        }
-        html += '<path class="blob" style="--i:' + i + '" d="' + d + 'Z" fill="' + col + '"/>';
-      } else {
-        html += '<circle class="blob" style="--i:' + i + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col + '"/>';
-      }
-    }
-    g.innerHTML = html;
-  }
-  function buildCity() {
-    var far = $('#skyFar'), mid = $('#skyMid'); if (!far || far.childNodes.length) return;
-    var rnd = seeded(5);
-    var row = function (g, y0, hMin, hMax, wMin, wMax, fill, skipFrom, skipTo, gapP) {
-      var x = -40, html = '';
-      while (x < 1640) {
-        var w = wMin + rnd() * (wMax - wMin), h = hMin + rnd() * (hMax - hMin), top = y0 - h;
-        if (!(x + w > skipFrom && x < skipTo)) {
-          html += '<rect x="' + x.toFixed(0) + '" y="' + top.toFixed(0) + '" width="' + w.toFixed(0) + '" height="' + (1000 - top).toFixed(0) + '" fill="' + fill + '"/>';
-          if (rnd() < .35) html += '<rect x="' + (x + w * .4).toFixed(0) + '" y="' + (top - 26).toFixed(0) + '" width="4" height="26" fill="' + fill + '"/>';
-          for (var wy = top + 18; wy < y0 + 120; wy += 26) {
-            for (var wx = x + 10; wx < x + w - 16; wx += 20) {
-              if (rnd() < gapP) html += '<rect class="win" data-r="' + rnd().toFixed(3) + '" x="' + wx.toFixed(0) + '" y="' + wy.toFixed(0) + '" width="9" height="13"/>';
-            }
-          }
-        }
-        x += w + 4 + rnd() * 18;
-      }
-      g.innerHTML = html;
-    };
-    row(far, 820, 140, 420, 60, 130, '#123f3d', -1, -1, .32);
-    row(mid, 900, 90, 280, 70, 150, '#1c1422', 560, 1040, .24);
-  }
-  function splitChars() {
-    $$('.s1-word').forEach(function (el) {
-      if (el.querySelector('.ch')) return;
-      el.innerHTML = el.textContent.split('').map(function (c, i) { return '<span class="ch" style="--i:' + i + '">' + esc(c) + '</span>'; }).join('');
-    });
-  }
-
-  var story = null;
-  function initStory() {
-    var root = $('#story'); if (!root) return;
-    buildRays(); buildSplat(); buildCity(); splitChars();
-    var s1 = $('.s1', root), s2 = $('.s2', root), s3 = $('.s3', root);
-    var wins = $$('.win', root);
-    if (reduceMotion.matches) {
-      root.classList.remove('live');
-      s1.setAttribute('data-mood', 'grit');
-      s3.setAttribute('data-lamp', 'on');
-      wins.forEach(function (w) { if (Number(w.getAttribute('data-r')) < .6) w.classList.add('on'); });
-      $$('.caps .cap', root).forEach(function (c) { c.classList.add('on'); });
-      return;
-    }
-    root.classList.add('live');
-    var track = $('#track'), hero = $('#streakS1', s1), face1 = $('#s1Face', s1), runner = $('#s2Streak', s2), mission = $('.mission', s3), cam3 = $('.s3-cam', s3), win = $('#s3Window');
-    var st = { vw: 0, vh: 0, dist: 0, panels: [], win: null };
-    var scenes = [
-      { el: s1, stage: $('.stage', s1), cur: 0, raw: 0, last: -1, vars: {} },
-      { el: s2, stage: $('.stage', s2), cur: 0, raw: 0, last: -1, vars: {} },
-      { el: s3, stage: $('.stage', s3), cur: 0, raw: 0, last: -1, vars: {} }
-    ];
-    function setVar(sc, el, k, v) {
-      var key = k + (el === sc.stage ? '' : '@' + (el.__vid || (el.__vid = Math.random())));
-      var str = typeof v === 'number' ? v.toFixed(4) : v;
-      if (sc.vars[key] === str) return;
-      sc.vars[key] = str; el.style.setProperty(k, str);
-    }
-    function layout() {
-      st.vw = document.documentElement.clientWidth; st.vh = window.innerHeight;
-      track.style.transform = 'none';
-      st.dist = Math.max(0, track.scrollWidth - st.vw);
-      s2.style.height = (st.dist + st.vh * 1.2) + 'px';
-      st.panels = $$('.panel', track).map(function (p) { return { el: p, left: p.offsetLeft, w: p.offsetWidth, v: {} }; });
-      // window position inside scene 3's stage, with the camera at rest
-      var prev = cam3.style.transform; cam3.style.transform = 'none';
-      var sr = scenes[2].stage.getBoundingClientRect(), wr = win.getBoundingClientRect();
-      cam3.style.transform = prev;
-      st.win = { l: wr.left - sr.left, t: wr.top - sr.top, r: wr.right - sr.left, b: wr.bottom - sr.top };
-      setVar(scenes[2], scenes[2].stage, '--ox', ((st.win.l + st.win.r) / 2).toFixed(1) + 'px');
-      setVar(scenes[2], scenes[2].stage, '--oy', ((st.win.t + st.win.b) / 2).toFixed(1) + 'px');
-      scenes.forEach(function (sc) { sc.last = -1; });
-    }
-
-    var shaken = false, mood = 'calm', lamp = null, poseNow = 'heroic', faceNow = 'confident', runTimer = null;
-    function drawS1(sc, p) {
-      var S = sc.stage, push = easeIO(seg(p, .03, .34)), wind = seg(p, .3, .4), punch = seg(p, .4, .5), exit = seg(p, .5, .6);
-      var out = easeIO(seg(p, .86, 1));
-      setVar(sc, S, '--zoom', 1 + .1 * push + .08 * easeOut(punch) - .05 * exit);
-      setVar(sc, S, '--rot', p * 46);
-      setVar(sc, S, '--rs', 1 + .18 * easeOut(punch) - .1 * exit);
-      setVar(sc, S, '--drift', push + .5 * exit);
-      setVar(sc, S, '--fur', Math.min(1, push * 1.4));
-      setVar(sc, S, '--tilt', -3.5 * push + 7 * wind - 4 * punch);
-      setVar(sc, S, '--duck', wind - punch);
-      setVar(sc, S, '--lean', wind * .6 - punch * 1.2 + exit * .6);
-      setVar(sc, S, '--hit', easeOut(seg(p, .48, .62)));
-      setVar(sc, S, '--flash', Math.max(0, 1 - Math.abs(p - .5) / .025) * .32);
-      setVar(sc, S, '--cue', 1 - seg(p, 0, .04));
-      setVar(sc, S, '--out', out);
-      // pose-to-pose: STREAK stands, coils (dash), then throws the punch through the camera (leap)
-      var pose = p < .3 ? 'heroic' : p < .4 ? 'dash' : 'leap';
-      if (pose !== poseNow) { poseNow = pose; hero.setAttribute('data-pose', pose); }
-      var ss, sy, sx, so;
-      if (p < .3) { ss = 1 + .05 * push; sy = 0; sx = 0; so = 1; }
-      else if (p < .4) { ss = 1.05 - .06 * wind; sy = 2 * wind; sx = -2 * wind; so = 1; }
-      else { var e = easeIO(punch); ss = .99 + 1.9 * e + 3 * exit; sy = 2 - 9 * e - 4 * exit; sx = -2 + 2 * e; so = 1 - exit; }
-      setVar(sc, S, '--ss', ss); setVar(sc, S, '--sy', sy); setVar(sc, S, '--sx', sx); setVar(sc, S, '--so', so);
-      setVar(sc, S, '--fa', easeOut(seg(p, .6, .66)) * (1 - seg(p, .84, .9)));
-      var fc = p < .7 ? 'confident' : p < .78 ? 'excited' : 'focused';
-      if (fc !== faceNow) { faceNow = fc; face1.setAttribute('data-face', fc); }
-      setVar(sc, S, '--hit', easeOut(seg(p, .48, .62)));
-      setVar(sc, S, '--pop', backOut(seg(p, .47, .55)) * (1 - seg(p, .76, .84)));
-      setVar(sc, S, '--bal', backOut(seg(p, .14, .21)) * (1 - seg(p, .34, .39)));
-      var m = p < .12 ? 'calm' : p < .38 ? 'grit' : p < .7 ? 'shout' : 'grit';
-      if (m !== mood) { mood = m; s1.setAttribute('data-mood', m); }
-      if (p >= .49 && !shaken) { shaken = true; s1.classList.remove('shake'); void s1.offsetWidth; s1.classList.add('shake'); setTimeout(function () { s1.classList.remove('shake'); }, 480); }
-      if (p < .44) shaken = false;
-      var caps = $$('.caps .cap', S);
-      [[0, .86], [.55, .86], [.63, .86], [.71, .86]].forEach(function (r, i) { if (caps[i]) caps[i].classList.toggle('on', p >= r[0] && p < r[1]); });
-    }
-    function drawS2(sc, p) {
-      var tx = p * st.dist;
-      track.style.transform = 'translate3d(' + (-tx).toFixed(1) + 'px,0,0)';
-      setVar(sc, sc.stage, '--p', p);
-      // STREAK runs while you scroll, then points at what is next
-      var want = p > .9 ? 'encourage' : 'run';
-      if (runner.getAttribute('data-pose') !== want) { runner.setAttribute('data-pose', want); runner.src = 'assets/pose-' + want + '.webp'; }
-      clearTimeout(runTimer);
-      runTimer = setTimeout(function () { if (p <= .9) { runner.setAttribute('data-pose', 'heroic'); runner.src = 'assets/pose-heroic.webp'; } }, 260);
-      var vw = st.vw;
-      st.panels.forEach(function (pn) {
-        var x = pn.left - tx, cx = x + pn.w / 2;
-        var f = clamp01(1 - Math.abs(cx - vw / 2) / (vw * .8));
-        var a = easeOut(clamp01((vw - x) / (vw * .62)));
-        var lp = clamp01((vw - x) / (vw + pn.w));
-        setVar(sc, pn.el, '--f', +f.toFixed(3)); setVar(sc, pn.el, '--a', +a.toFixed(3)); setVar(sc, pn.el, '--lp', +lp.toFixed(3));
-      });
-    }
-    function drawS3(sc, p) {
-      var S = sc.stage;
-      setVar(sc, S, '--p', p);
-      setVar(sc, S, '--rise', easeOut(seg(p, 0, .3)));
-      var lights = seg(p, .02, .42);
-      wins.forEach(function (w) { var on = Number(w.getAttribute('data-r')) < lights * .62; if (on !== w.classList.contains('on')) w.classList.toggle('on', on); });
-      var l = p > .3 ? 'on' : 'off';
-      if (l !== lamp) { lamp = l; s3.setAttribute('data-lamp', l); }
-      $$('.sfx-click', S).forEach(function (el) { el.style.setProperty('--pop', (backOut(seg(p, .3, .36)) * (1 - seg(p, .43, .49))).toFixed(3)); });
-      var z = 1 + 2.3 * easeIO(seg(p, .38, .78));
-      setVar(sc, S, '--z', z);
-      var open = easeIO(seg(p, .64, .84));
-      var w = st.win, ox = (w.l + w.r) / 2, oy = (w.t + w.b) / 2;
-      var L = ox + (w.l - ox) * z, T = oy + (w.t - oy) * z, R = ox + (w.r - ox) * z, B = oy + (w.b - oy) * z;
-      var inset = [T * (1 - open), (st.vw - R) * (1 - open), (st.vh - B) * (1 - open), L * (1 - open)].map(function (v) { return Math.max(0, v).toFixed(1) + 'px'; });
-      setVar(sc, S, '--clip', 'inset(' + inset.join(' ') + ')');
-      setVar(sc, S, '--vis', p > .6 ? 'visible' : 'hidden');
-      setVar(sc, S, '--mi', easeOut(seg(p, .76, .9)));
-      var caps = $$('.caps .cap', S);
-      [[.03, .5], [.14, .5]].forEach(function (r, i) { if (caps[i]) caps[i].classList.toggle('on', p >= r[0] && p < r[1]); });
-    }
-    var draws = [drawS1, drawS2, drawS3];
-
-    var running = false, lastTs = 0, calm = 0;
-    function frame(ts) {
-      var dt = lastTs ? Math.min(.06, (ts - lastTs) / 1000) : .016; lastTs = ts;
-      var k = 1 - Math.exp(-dt * 9), busy = false;
-      scenes.forEach(function (sc, i) {
-        var r = sc.el.getBoundingClientRect(), span = r.height - st.vh;
-        sc.raw = span > 0 ? clamp01(-r.top / span) : (r.top < 0 ? 1 : 0);
-        var d = sc.raw - sc.cur;
-        sc.cur = Math.abs(d) < .0004 ? sc.raw : sc.cur + d * k;
-        if (sc.cur !== sc.raw) busy = true;
-        var vis = r.bottom > -20 && r.top < st.vh + 20;
-        if (vis && Math.abs(sc.cur - sc.last) > .00005) { sc.last = sc.cur; draws[i](sc, sc.cur); }
-      });
-      calm = busy ? 0 : calm + 1;
-      if (calm > 20) { running = false; lastTs = 0; return; }
-      requestAnimationFrame(frame);
-    }
-    function kick() { calm = 0; if (!running) { running = true; requestAnimationFrame(frame); } }
-    window.addEventListener('scroll', kick, { passive: true });
-    var rz = null;
-    window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { layout(); kick(); }, 120); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(); kick(); });
-    // eyes follow the pointer
-    if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
-      window.addEventListener('pointermove', function (e) {
-        if (scenes[0].el.getBoundingClientRect().bottom < 0) return;
-        hero.style.setProperty('--ex', ((e.clientX / st.vw) * 2 - 1).toFixed(2));
-        hero.style.setProperty('--ey', ((e.clientY / st.vh) * 2 - 1).toFixed(2));
-      }, { passive: true });
-    }
-    layout();
-    // first paint: start every scene at its true position
-    scenes.forEach(function (sc, i) {
-      var r = sc.el.getBoundingClientRect(), span = r.height - st.vh;
-      sc.cur = sc.raw = span > 0 ? clamp01(-r.top / span) : (r.top < 0 ? 1 : 0);
-      draws[i](sc, sc.cur); sc.last = sc.cur;
-    });
-    kick();
-    story = { layout: layout, kick: kick, scenes: scenes };
-  }
-
-  /* ===================================================================
-     COVER: next-round countdown, exam issue cards, stats
+     COVER: countdown to the next exam round
      =================================================================== */
   var nextKey = null;
-  function renderCover(animate) {
-    var t = today();
-    $('#issueRow').innerHTML = CONFIG.modules.map(function (m, i) {
-      var left = D.daysLeft(t, m.exams.theory);
-      var theory = m.sessions.filter(function (s) { return s.date === m.exams.theory; });
-      var first = theory.reduce(function (a, s) { return !a || s.start < a ? s.start : a; }, null);
-      var num = left > 0 ? '<b class="issue-num" data-count="' + left + '">' + (animate ? 0 : left) + '</b><span class="issue-unit">day' + (left === 1 ? '' : 's') + '<br>to go</span>'
-        : left === 0 ? '<b class="issue-num issue-word">Today</b><span class="issue-unit">Good<br>luck</span>'
-        : '<b class="issue-num issue-word">Done</b><span class="issue-unit">Exam<br>passed</span>';
-      return '<article class="panel issue' + (left < 0 ? ' is-past' : '') + '" style="' + moduleVars(m) + '">' +
-        '<div class="issue-art">' + (ART[m.id] ? ART[m.id]() : '') + '</div>' +
-        '<div class="issue-body"><div class="issue-head"><span class="issue-no">#0' + (i + 1) + '</span><span class="issue-kicker">Final exam</span>' + emblem(m, 'emblem-sm') + '</div>' +
-        '<h3 class="issue-title">' + esc(m.short) + '</h3>' +
-        '<p class="issue-codes">' + esc(m.codes) + '</p>' +
-        '<div class="issue-count">' + num + '</div>' +
-        '<dl class="issue-dates"><div><dt>Theory</dt><dd>' + D.format(m.exams.theory, { year: false }) + (first ? ' · ' + C.fmtTime(first) : '') + '</dd></div>' +
-        '<div><dt>OSCE</dt><dd>' + m.exams.osce.map(function (o) { return D.format(o, { year: false }); }).join(' & ') + ' · 9:30</dd></div></dl></div>' +
-        '</article>';
-    }).join('');
-    var tot = C.sessionTotals(CONFIG);
-    $('#statStrip').innerHTML = [['rounds', tot.rounds, 'Rounds'], ['mcq', tot.MCQ, 'MCQ'], ['saq', tot.SAQ, 'SAQ'], ['osce', tot.OSCE, 'OSCE'], ['days', tot.days, 'Exam days']]
-      .map(function (x) { return '<div class="stat stat-' + x[0] + '"><dd data-count="' + x[1] + '">' + (animate ? 0 : x[1]) + '</dd><dt>' + x[2] + '</dt></div>'; }).join('');
+  function renderCover() {
     nextKey = null;
     tickCover();
-    if (animate) watchCounts($('#story'));
-    if (story) story.layout();
   }
 
   function tickCover() {
@@ -1572,7 +1202,7 @@ if (typeof document !== 'undefined') (function (C) {
         '<h2 class="h2" id="subTitle"><span class="hl">Subjects</span></h2>' +
         '<ul class="subj-list" id="subjList"></ul></section>' +
       '</div>';
-    hero = StreakMotion.create($('#heroStage'), { assets: 'assets/', stage: C.progress(state).stage.n });
+    hero = StreakMotion.create($('#heroStage'), { assets: 'world/img/', stage: C.progress(state).stage.n });
     $('#heroTap').addEventListener('click', function () {
       var p = C.progress(state);
       if (hero.busy) return;
@@ -1647,7 +1277,7 @@ if (typeof document !== 'undefined') (function (C) {
     var label = C.SUBJECT_BY_KEY[l.subject].code + ' L' + l.n;
     var evolved = on && after.stage.n > before.stage.n;
     renderLectures();
-    var missionsVisible = currentView === 'missions';
+    var missionsVisible = currentView === 'missions' && !opts.quiet;   // quiet: ticked inside the comic world
     if (missionsVisible) {
       renderMissions({ animate: true });
       if (hero && !hero.busy && on) {
@@ -1659,6 +1289,7 @@ if (typeof document !== 'undefined') (function (C) {
         }, off && !reduceMotion.matches ? 450 : 0);
       }
     } else {
+      if (currentView === 'missions') renderMissions();
       if (hero) hero.setStage(after.stage.n);
       if (evolved) pendingEvolve = after.stage;
     }
@@ -1828,7 +1459,7 @@ if (typeof document !== 'undefined') (function (C) {
   }
 
   function renderAll() {
-    renderCover(false);
+    renderCover();
     renderMissions();
     renderLectures();
     renderExams(false);
@@ -1837,7 +1468,7 @@ if (typeof document !== 'undefined') (function (C) {
     renderSettings();
   }
 
-  /* ---------- motion: scroll reveals for the planner (the story has its own engine) ---------- */
+  /* ---------- motion: scroll reveals for the planner (the comic world has its own engine) ---------- */
   function initMotion() {
     if (reduceMotion.matches) return;
     document.body.classList.add('motion');
@@ -1887,14 +1518,13 @@ if (typeof document !== 'undefined') (function (C) {
     bindNotify();
     bindSettings();
     bindTabs();
-    renderCover(true);
+    renderCover();
     renderExams(false);
     renderTimerSettings();
     renderTimer(true);
     renderSettings();
     var start = location.hash.slice(1);
     showView(VIEWS.indexOf(start) >= 0 ? start : 'missions', { initial: true });
-    initStory();
     if (VIEWS.indexOf(start) >= 0) requestAnimationFrame(function () { window.scrollTo(0, contentTop()); });
     setInterval(timerTick, 250);
     setInterval(tickCover, 1000);
@@ -1949,5 +1579,8 @@ if (typeof document !== 'undefined') (function (C) {
   init();
 
   // Handy for debugging in the console
-  window.StudyPlanner = { get state() { return state; }, today: today };
+  window.StudyPlanner = {
+    get state() { return state; }, today: today,
+    setLecture: function (id, on) { setLecture(id, on, { silent: true, quiet: true }); }
+  };
 })(window.StudyCore);
