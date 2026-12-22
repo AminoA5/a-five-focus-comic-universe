@@ -153,9 +153,14 @@ function frame(now){
   if(F>=IMPACT&&F<IMPACT+2){g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(255,255,255,.65)';g.fillRect(0,0,cv.width,cv.height);}
 
   var dpr=Math.min(devicePixelRatio||1,2),kk=view.k/dpr;
+  // the title and the top buttons stay readable: a sign that would slide under them hangs lower
+  var taken=[].slice.call(document.querySelectorAll('#cap b,#cap span,#wbar button')).filter(function(e){return e.offsetWidth;}).map(function(e){return e.getBoundingClientRect();});
   TOWERS.forEach(function(t,j){
     var on=F>=T0+STEP*j;t.el.classList.toggle('on',on);
-    t.el.style.transform='translate('+((ox+(tw.x+t.x*tw.s)*view.k)/dpr)+'px,'+((oy+(tw.y+t.y*tw.s)*view.k)/dpr)+'px) scale('+kk+') translate(-50%,-50%)';
+    var x=(ox+(tw.x+t.x*tw.s)*view.k)/dpr,y=(oy+(tw.y+t.y*tw.s)*view.k)/dpr,
+        w=t.el.offsetWidth*kk/2+16,h=t.el.offsetHeight*kk/2+14;          // half size, with room for the tilt and shadow
+    taken.forEach(function(r){if(x+w>r.left&&x-w<r.right)y=Math.max(y,r.bottom+h);});
+    t.el.style.transform='translate('+x+'px,'+y+'px) scale('+kk+') translate(-50%,-50%)';
   });
   cap.classList.toggle('on',F>=T0-10);chips.classList.toggle('on',F>=DONE-6);
   if(freeze===null||f<freeze+2)requestAnimationFrame(frame);
