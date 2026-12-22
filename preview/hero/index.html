@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A Five Focus — Intro Preview</title>
+<style>
+@font-face{font-family:Bangers;src:url(bangers.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#0e0a3a}
+body{font-family:Bangers,Impact,sans-serif;color:#fff7eb;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 100% at 50% 50%,transparent 58%,rgba(8,2,30,.5))}
+#copy{position:fixed;left:5vw;top:13vh;pointer-events:none}
+h1{font-weight:400;font-size:min(6.4vw,12vh);line-height:1.3;letter-spacing:.01em}
+h1 span{display:block;width:max-content;opacity:0;-webkit-text-stroke:.11em #14062e;paint-order:stroke fill;text-shadow:.07em .08em 0 #ff2e93;transform:rotate(-3deg)}
+h1 span:nth-child(2){text-shadow:.07em .08em 0 #2fbeff}
+h1 span:nth-child(3){color:#ffd63e}
+h1 span.on{animation:pop .38s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes pop{0%{opacity:0;transform:scale(1.75) rotate(-8deg)}30%{opacity:1}70%{transform:scale(.93) rotate(-2deg)}100%{opacity:1;transform:scale(1) rotate(-3deg)}}
+button{font:400 min(3.6vw,6.6vh) Bangers,Impact,sans-serif;letter-spacing:.03em;cursor:pointer;color:#1e0a3c;background:#ffd63e;border:.11em solid #14062e;padding:.28em .9em .2em;box-shadow:.14em .16em 0 #14062e;transform:rotate(-3deg)}
+button:hover{background:#ffe57a}
+button:active{box-shadow:0 0 0 #14062e;translate:.14em .16em}
+button:focus-visible{outline:4px solid #2fe0ff;outline-offset:4px}
+#go{margin:5vh 0 0 2vw;pointer-events:auto;visibility:hidden}
+#go.on{visibility:visible;animation:pop .38s forwards}
+#replay{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));font-size:20px;background:#fff7eb;visibility:hidden}
+#issue{position:fixed;inset:0;display:none;overflow:auto;padding:max(20px,env(safe-area-inset-top)) 16px 30px;background:rgba(14,8,52,.82)}
+#issue.on{display:block}
+#issue h2{font-weight:400;font-size:clamp(34px,8vw,64px);color:#ffd63e;text-align:center;-webkit-text-stroke:.1em #14062e;paint-order:stroke fill;text-shadow:.07em .08em 0 #ff2e93}
+#cards{display:grid;gap:16px;max-width:900px;margin:20px auto;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:#fff7eb;color:#1e0a3c;border:4px solid #14062e;box-shadow:7px 7px 0 #14062e;padding:14px 18px;animation:slam .4s backwards}
+.card b{display:block;font-weight:400;font-size:26px}
+.card i{font-style:normal;font-size:56px;line-height:1.05;color:#d81f63}
+.card small{display:block;font:600 14px/1.5 system-ui,sans-serif}
+.card:first-child{background:#ffd63e;rotate:-1.4deg}
+@keyframes slam{from{opacity:0;transform:scale(1.3) rotate(3deg)}}
+.row{display:flex;justify-content:center}
+#back{font-size:26px;background:#fff7eb}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:36px;letter-spacing:.05em}
+@media (max-aspect-ratio:11/10){
+ #copy{left:0;right:0;top:calc(46px + env(safe-area-inset-top));bottom:max(2.5vh,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+ h1{font-size:min(10.5vw,5.1vh);line-height:1.2}
+ #replay{top:max(6px,env(safe-area-inset-top));font-size:17px;right:8px}
+ h1 span{margin:0 auto}
+ #go{margin:auto 0 0;font-size:min(8vw,4.4vh)}
+}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="STREAK leaps from a rooftop over the city at sunset"></canvas>
+<div class="vig"></div>
+<div id="copy">
+  <h1><span>YOUR STORY.</span><span>YOUR MISSIONS.</span><span>YOUR EVOLUTION.</span></h1>
+  <button id="go">ENTER YOUR WORLD &rsaquo;</button>
+</div>
+<button id="replay">REPLAY</button>
+<section id="issue" aria-labelledby="ih">
+  <h2 id="ih">THE ROAD AHEAD</h2>
+  <div id="cards"></div>
+  <div class="row"><button id="back">&lsaquo; BACK</button></div>
+</section>
+<div id="load">LOADING…</div>
+<script src="intro.js"></script>
+</body>
+</html>
