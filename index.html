@@ -70,12 +70,14 @@
   <aside class="next-panel" aria-live="polite" id="nextPanel"></aside>
 </header>
 
-<nav class="tabs" role="tablist" aria-label="Sections">
+<nav class="tabs" aria-label="Sections">
+  <div class="tablist" role="tablist" aria-label="Sections">
   <button class="tab" role="tab" id="tab-missions" aria-controls="view-missions" data-view="missions" aria-selected="true">Missions</button>
   <button class="tab" role="tab" id="tab-lectures" aria-controls="view-lectures" data-view="lectures" aria-selected="false" tabindex="-1">Lectures</button>
   <button class="tab" role="tab" id="tab-exams" aria-controls="view-exams" data-view="exams" aria-selected="false" tabindex="-1">Exams</button>
   <button class="tab" role="tab" id="tab-timer" aria-controls="view-timer" data-view="timer" aria-selected="false" tabindex="-1">Timer</button>
   <button class="tab" role="tab" id="tab-settings" aria-controls="view-settings" data-view="settings" aria-selected="false" tabindex="-1">Settings</button>
+  </div>
   <span class="tab-ink" aria-hidden="true"></span>
 </nav>
 
@@ -156,7 +158,7 @@
         <span class="num-badge">01</span>
         <h2 class="h2"><span class="hl">Exam dates</span></h2>
         <ul class="exam-list" id="examList"></ul>
-        <p class="hint">Dates and rounds live in the <code>CONFIG</code> object at the top of <code>app.js</code>. After editing them, reload the page.</p>
+        <p class="hint">These dates set your countdowns and daily missions.</p>
       </section>
 
       <section class="card">
@@ -179,7 +181,7 @@
         <span class="num-badge">03</span>
         <svg class="sticker card-sticker tr" viewBox="0 0 48 48" aria-hidden="true"><use href="#st-check"/></svg>
         <h2 class="h2"><span class="hl">Your data</span></h2>
-        <p class="hint">Everything is saved in this browser (localStorage). Export a backup to move it to another device. If the download is blocked, copy the backup and paste it into a <code>.json</code> file.</p>
+        <p class="hint">Everything is saved in this browser. Export a backup to move it to another device. If the download is blocked, copy the backup and paste it into a <code>.json</code> file.</p>
         <div class="btn-col">
           <button class="btn btn-primary" type="button" id="btnExport">Export JSON backup</button>
           <button class="btn" type="button" id="btnCopy">Copy backup to clipboard</button>

@@ -5,8 +5,8 @@ var $ = function (id) { return document.getElementById(id); };
 var root = $('world'), snd = $('snd'), wbar = $('wbar'), gate = $('gate'), SEEN = 'a5f.world.seen';
 var outside = function () { return [].slice.call(document.body.children).filter(function (e) { return e !== root && e !== snd && e.tagName !== 'SCRIPT'; }); };
 
-// one sound button: in the top bar inside the world, floating over the planner outside it
-function place(inside) { (inside ? wbar : document.body).appendChild(snd); snd.classList.toggle('snd-float', !inside); }
+// one sound button: in the top bar inside the world, a small icon at the end of the tab bar outside it
+function place(inside) { (inside ? wbar : document.querySelector('.tabs')).appendChild(snd); snd.classList.toggle('snd-tab', !inside); }
 function towers() { window.Towers.enter(true); }
 
 var W = window.World = {
