@@ -198,3 +198,56 @@ html.world-open,html.world-open body{overflow:hidden}
 #world #panel ol{margin-top:0}#world #panel li,#world #panel .when,#world #panel .pace{line-height:1.3}
 #world #panel .pace{margin-top:4px;padding-top:4px}#world #panel #start{margin-top:6px;font-size:20px;box-shadow:.14em .16em 0 #14062e}
 }
+
+/* chapter 3: the night watch */
+#world #focus{position:fixed;inset:0;z-index:4;overflow:hidden}
+#world.studying #replay,#world.studying #again{display:none !important}
+#world #fc{position:absolute;inset:0;width:100%;height:100%}
+#world #fhead{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+#world #fhead b{font-weight:400;font-size:clamp(18px,2.4vw,32px);background:#ffd63e;color:#14062e;border:4px solid #14062e;box-shadow:5px 5px 0 #ff2e93;padding:6px 12px 3px;rotate:-1deg}
+#world #focus button{transform:none;rotate:none;border-width:3px;box-shadow:3px 3px 0 #14062e;font-size:18px;padding:8px 12px 5px;min-height:40px}
+#world #focus button:active{translate:2px 2px;box-shadow:1px 1px 0 #14062e}
+#world #fback{background:#fff7eb}
+#world #clock{position:absolute;display:grid;place-content:center;text-align:center;color:#14062e;--ring:#ff2e93}
+#world #focus.rest #clock{--ring:#2fe0ff}
+#world #clock svg{position:absolute;inset:-7%;width:114%;height:114%;transform:rotate(-90deg)}
+#world #clock circle{fill:none;stroke-width:4.5}
+#world #clock .track{stroke:rgba(20,6,46,.75);stroke-width:7}
+#world #farc{stroke:var(--ring);stroke-linecap:round;stroke-dasharray:295.31;transition:stroke-dashoffset .25s linear}
+#world #clock strong{position:relative;font-weight:400;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;text-shadow:.06em .06em 0 #fff7eb}
+#world #clock span{position:relative;font-size:.38em;letter-spacing:.12em;margin-top:.2em}
+#world #fsay{position:absolute;translate:-50% -100%;width:max-content;max-width:min(230px,44vw);background:#fff7eb;color:#14062e;border:3px solid #14062e;border-radius:16px;padding:8px 12px 5px;font-size:clamp(15px,1.9vw,21px);line-height:1.15;text-align:center;box-shadow:4px 4px 0 rgba(10,3,35,.5)}
+#world #fsay::after{content:'';position:absolute;left:50%;top:100%;margin-left:-8px;border:8px solid transparent;border-top:10px solid #14062e}
+#world #fcard{position:absolute;right:20px;top:50%;translate:0 -50%;width:min(390px,40vw);max-height:calc(100% - 130px);overflow:auto;background:#fff7eb;color:#14062e;border:5px solid #14062e;box-shadow:10px 10px 0 #ff2e93;padding:16px 18px 12px}
+#world #fcode{font-size:17px;letter-spacing:.05em;color:#c01a6a}
+#world #ftitle{font:800 19px/1.3 system-ui,sans-serif;margin-top:2px}
+#world #ftake{margin-top:8px}
+#world #ftake summary{cursor:pointer;font-size:19px;letter-spacing:.04em}
+#world #ftake p{font:500 14px/1.55 system-ui,sans-serif;margin-top:6px;max-height:26vh;overflow:auto}
+#world #ftake mark{background:#ffe27a;color:inherit;padding:0 2px}#world #ftake mark.imp{background:#ffb3d9}
+#world #flen,#world #fctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#world #flen button{flex:1;background:#fff;font-size:16px;padding:6px 4px 3px;min-height:36px}
+#world #flen button[aria-pressed="true"]{background:#2fe0ff}
+#world #fgo{flex:2;background:#ffd63e;font-size:28px !important}
+#world #fskip,#world #freset{flex:1;background:#fff}
+#world #fdone{display:block;width:100%;margin-top:10px;background:#fff}
+#world #fdone.on{background:#2fe07a}
+#world #fstats{font:600 13px/1.4 system-ui,sans-serif;margin-top:8px;text-align:center}
+#world .wtask .wacts{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:auto}
+#world #mission .wtask .wacts button{margin:0}
+#world #mission .wtask .wacts .wfocus{font-size:19px;background:#2fe0ff}
+#world #focus.tall #fhead{top:calc(52px + env(safe-area-inset-top))}
+#world #focus.tall #fcard{left:10px;right:14px;top:auto;bottom:max(12px,env(safe-area-inset-bottom));translate:none;width:auto;max-height:52%;padding:10px 14px 8px}
+#world #focus.tall #ftitle{font-size:16px}
+#world #focus.tall #flen,#world #focus.tall #fctl{margin-top:8px}
+#world #focus.tall #fsay{max-width:38vw}
+@media (max-width:400px){#world #flen{gap:6px}#world #flen button{font-size:14px;white-space:nowrap;padding-left:2px;padding-right:2px}}
+#world #focus.tall #fgo{font-size:23px !important}
+@media (max-height:520px){
+#world #fcard{max-height:calc(100% - 74px);top:auto;bottom:10px;translate:none;padding:8px 14px;width:min(350px,42vw)}
+#world #ftitle{font-size:15px}#world #flen,#world #fctl{margin-top:7px}#world #fgo{font-size:22px !important}#world #fdone{margin-top:7px}#world #fstats{display:none}
+#world #fhead{flex-direction:row;top:10px}#world #fhead b{font-size:17px}
+}
+
+.btn-study { display: flex; margin: 14px auto 0; background: var(--yellow); color: #14062e; }
+@media (max-width:340px){#world #fstats{display:none}#world #focus.tall #fhead b{font-size:15px}#world #focus.tall #fcard{padding:8px 10px}}

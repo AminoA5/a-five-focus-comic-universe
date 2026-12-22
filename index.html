@@ -115,6 +115,7 @@
           <button class="btn" id="btnReset" type="button"><svg aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button>
           <button class="btn btn-pink" id="btnSkip" type="button"><svg aria-hidden="true"><use href="#i-skip"/></svg><span>Skip to break</span></button>
         </div>
+        <button class="btn btn-study" type="button" id="btnStudy">Study with STREAK</button>
         <p class="timer-stats" id="timerStats">Today: 0 focus sessions · 0 min</p>
       </section>
 
@@ -274,6 +275,23 @@
   <p id="wsub"></p>
   <div class="row"><button id="wtowers">BACK TO THE TOWERS</button><button id="wmore">ONE MORE ROUND +</button></div>
 </div>
+<div id="focus" hidden>
+  <canvas id="fc"></canvas>
+  <div id="fhead"><b>CHAPTER 3 · NIGHT WATCH</b><button id="fback" type="button">&lsaquo; BACK</button></div>
+  <div id="clock">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="47"/><circle id="farc" cx="50" cy="50" r="47"/></svg>
+    <strong id="ftime" role="timer">25:00</strong><span id="fphase">FOCUS</span>
+  </div>
+  <p id="fsay" aria-live="polite"></p>
+  <section id="fcard" aria-labelledby="ftitle">
+    <p id="fcode"></p><h2 id="ftitle"></h2>
+    <details id="ftake"><summary>KEY TAKEAWAY</summary><p></p></details>
+    <div id="flen" role="group" aria-label="Session length"></div>
+    <div id="fctl"><button id="fgo" type="button">START</button><button id="fskip" type="button">SKIP</button><button id="freset" type="button">RESET</button></div>
+    <button id="fdone" type="button">MARK LECTURE DONE ✓</button>
+    <p id="fstats"></p>
+  </section>
+</div>
 <div id="wipe" aria-hidden="true"></div>
 <div id="gate" hidden>
   <button id="begin" type="button">&#9654; TAP TO START</button>
@@ -295,6 +313,7 @@
 <script src="world/mission.js"></script>
 <script src="world/intro.js"></script>
 <script src="world/towers.js"></script>
+<script src="world/focus.js"></script>
 <script src="world/world.js"></script>
 </body>
 </html>

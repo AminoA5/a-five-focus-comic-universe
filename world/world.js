@@ -31,10 +31,21 @@ var W = window.World = {
       else { window.Towers.stop(); window.Intro.restart(); }
     });
   },
+  study: function () {                                // straight to the study scene, from the Timer tab
+    if (W.on) return;
+    W.on = true; root.hidden = false; gate.hidden = true; place(true);
+    document.documentElement.classList.add('world-open');
+    outside().forEach(function (e) { e.inert = true; });
+    window.Intro.preload().then(function () {
+      if (!W.on) return;
+      window.Towers.stop(); window.Sound.startTheme();
+      window.Focus.open(null, function () { W.close(); });
+    });
+  },
   close: function () {
     if (!W.on) return;
     W.on = false; root.hidden = true; gate.hidden = true;
-    window.Mission.close(); window.Towers.stop();
+    window.Focus.close(); window.Mission.close(); window.Towers.stop();
     document.documentElement.classList.remove('world-open');
     outside().forEach(function (e) { e.inert = false; });
     place(false);
@@ -58,7 +69,7 @@ $('skip').addEventListener('click', function () { gate.hidden = true; window.Sou
 snd.addEventListener('click', function () {
   if (!window.Sound.unlocked()) {
     window.Sound.setMuted(false);
-    if (W.on && !window.Towers.active && !window.Mission.current()) return begin();
+    if (W.on && !window.Towers.active && !window.Mission.current() && !window.Focus.isOpen()) return begin();
     window.Sound.unlock(); window.Sound.startTheme();
   } else {
     window.Sound.setMuted(!window.Sound.muted());
@@ -73,7 +84,10 @@ function first(e) {
 root.addEventListener('pointerup', first, true);
 root.addEventListener('keydown', first, true);
 $('toapp').addEventListener('click', function () { window.Sound.play('click'); W.close(); window.scrollTo(0, 0); });
-document.addEventListener('click', function (e) { if (e.target.closest('#btnWorld')) { window.Sound.unlock(); W.open(); } });
+document.addEventListener('click', function (e) {
+  if (e.target.closest('#btnWorld')) { window.Sound.unlock(); W.open(); }
+  else if (e.target.closest('#btnStudy')) { window.Sound.unlock(); W.study(); }
+});
 paint();
 place(false);
 

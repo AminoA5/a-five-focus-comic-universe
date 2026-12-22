@@ -1001,25 +1001,41 @@ if (typeof document !== 'undefined') (function (C) {
     renderTimer(true);
   }
 
+  function toggleTimer() {
+    ensureAudio(); // unlock sound on a user gesture
+    var now = Date.now();
+    state.timer = state.timer.status === 'running' ? Timer.pause(state.timer, now) : Timer.start(state.timer, now);
+    save();
+    renderTimer(true);
+  }
+  function resetTimer() {
+    state.timer = Timer.reset(state.timer, state.timerSettings);
+    save();
+    renderTimer(true);
+  }
+  function skipTimer() {
+    ensureAudio();
+    state.timer = Timer.skip(state.timer, state.timerSettings, Date.now());
+    save();
+    renderTimer(true);
+  }
+  // the same timer, for the study scene in the comic world
+  var timerApi = {
+    get: function () {
+      timerTick();
+      var t = state.timer, st = state.stats[today()] || { sessions: 0, minutes: 0 };
+      return { phase: t.phase, status: t.status, remaining: Timer.remaining(t, Date.now()), duration: t.durationMs,
+        focusMin: state.timerSettings.focusMin, label: state.focusLabel || '', stats: { sessions: st.sessions, minutes: st.minutes } };
+    },
+    toggle: toggleTimer, reset: resetTimer, skip: skipTimer,
+    setMinutes: function (n) { setLength('focus', n); },
+    setLabel: function (text) { state.focusLabel = String(text); $('#focusLabel').value = state.focusLabel; save(); }
+  };
+
   function bindTimer() {
-    $('#btnStart').addEventListener('click', function () {
-      ensureAudio(); // unlock sound on a user gesture
-      var now = Date.now();
-      state.timer = state.timer.status === 'running' ? Timer.pause(state.timer, now) : Timer.start(state.timer, now);
-      save();
-      renderTimer(true);
-    });
-    $('#btnReset').addEventListener('click', function () {
-      state.timer = Timer.reset(state.timer, state.timerSettings);
-      save();
-      renderTimer(true);
-    });
-    $('#btnSkip').addEventListener('click', function () {
-      ensureAudio();
-      state.timer = Timer.skip(state.timer, state.timerSettings, Date.now());
-      save();
-      renderTimer(true);
-    });
+    $('#btnStart').addEventListener('click', toggleTimer);
+    $('#btnReset').addEventListener('click', resetTimer);
+    $('#btnSkip').addEventListener('click', skipTimer);
     $$('#focusPresets .chip').forEach(function (c) { c.addEventListener('click', function () { setLength('focus', c.getAttribute('data-min')); }); });
     $$('#breakPresets .chip').forEach(function (c) { c.addEventListener('click', function () { setLength('break', c.getAttribute('data-min')); }); });
     $('#focusCustom').addEventListener('change', function (e) { setLength('focus', e.target.value); });
@@ -1581,6 +1597,7 @@ if (typeof document !== 'undefined') (function (C) {
   // Handy for debugging in the console
   window.StudyPlanner = {
     get state() { return state; }, today: today,
-    setLecture: function (id, on) { setLecture(id, on, { silent: true, quiet: true }); }
+    setLecture: function (id, on) { setLecture(id, on, { silent: true, quiet: true }); },
+    timer: timerApi
   };
 })(window.StudyCore);
