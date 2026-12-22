@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Five Focus — look preview (not live)</title><link rel="stylesheet" href="preview.css"></head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="#top">A FIVE <b>FOCUS</b></a>
+<nav><a href="#world">World</a><a href="#missions">Missions</a><a href="#exams">Exams</a><a href="#focus">Focus</a></nav></div></header>
+<main id="top">
+<section class="cover"><div class="slash"></div><div class="slash two"></div>
+ <div class="wrap cover-in">
+  <div class="copy">
+   <p class="kicker">Semester Seven</p>
+   <h1>A FIVE<br>FOCUS<span>Study like a hero.</span></h1>
+   <p class="lead">STREAK turns your lectures into missions. Tick one off and he moves.</p>
+   <div class="cta"><a class="btn primary" href="#missions">Start a mission</a><a class="btn quiet" href="#world">Meet STREAK</a></div>
+  </div>
+  <div class="hero-fig"><img src="../assets/world/streak-v2/cutouts/victory.webp" alt="STREAK jumping with a raised fist"><span class="sfx a">POW!</span><span class="sfx b">ZOOM</span></div>
+ </div></section>
+
+<section class="s alt" id="world"><div class="wrap">
+ <h2>Meet STREAK</h2><p class="sub">Same hero from every angle. His face, mask, suit and S mark never change.</p>
+ <div class="views">
+  <figure><img src="../assets/world/streak-v2/cutouts/turn-front.webp" alt="STREAK front view"><figcaption>FRONT</figcaption></figure>
+  <figure><img src="../assets/world/streak-v2/cutouts/turn-side.webp" alt="STREAK side view"><figcaption>SIDE</figcaption></figure>
+  <figure><img src="../assets/world/streak-v2/cutouts/turn-three-quarter.webp" alt="STREAK three-quarter view"><figcaption>THREE-QUARTER</figcaption></figure>
+ </div></div></section>
+
+<section class="s"><div class="wrap">
+ <h2>How he reacts</h2><p class="sub">Eight expressions. In the app they match what you just did.</p>
+ <div class="faces" id="faces"></div></div></section>
+
+<section class="s alt" id="missions"><div class="wrap">
+ <h2>Daily missions</h2><p class="sub">Picked for you from your own lectures and exam dates. No planner to fill in.</p>
+ <div class="grid">
+  <div class="panel"><span class="tag">Sample data</span><h3 style="margin-top:10px">Today's missions</h3>
+   <div class="mission"><button class="check" aria-label="Mark done">✓</button><div><b>Lecture title goes here</b><small>Subject · exam in 18 days</small></div><span class="tag red">Urgent</span></div>
+   <div class="mission"><button class="check" aria-label="Mark done">✓</button><div><b>Another lecture</b><small>Subject · exam in 26 days</small></div><span class="tag">Next</span></div>
+   <div class="mission"><button class="check on" aria-label="Done">✓</button><div><b>Finished lecture</b><small>Subject · done</small></div></div>
+  </div>
+  <div class="panel" style="text-align:center"><span class="tag">Sample data</span>
+   <div class="ring" style="--p:38"><i>38%</i></div>
+   <h3>Stage: Charged</h3>
+   <div class="stage"><em class="on"></em><em class="on"></em><em class="on"></em><em></em><em></em></div>
+   <div class="bubble">Nice one! Next?</div>
+  </div>
+ </div></div></section>
+
+<section class="s" id="exams"><div class="wrap">
+ <h2>Exams</h2><p class="sub">Buttons, chips and focus states in the new look.</p>
+ <div class="cta"><a class="btn primary" href="#exams">Primary</a><a class="btn quiet" href="#exams">Quiet</a><span class="tag">MCQ</span><span class="tag red">SAQ</span></div>
+ <p class="note">Everything on this page is a visual preview. Names, dates and percentages are placeholders, not your data.</p>
+</div></section>
+</main>
+<footer><div class="wrap">A Five Focus · Semester Seven · look preview, not published</div></footer>
+<script>
+var F=['grin','calm','surprised','laugh','smirk','thumbs-up','focused','shout'],L=['Grin','Calm','Surprised','Laugh','Smirk','Thumbs up','Focused','Shout'],h='';
+F.forEach(function(f,i){h+='<button><img loading="lazy" src="../assets/world/streak-v2/faces/'+f+'.webp" alt="STREAK '+L[i]+'"><span>'+L[i]+'</span></button>'});
+document.getElementById('faces').innerHTML=h;
+document.querySelectorAll('.check').forEach(function(b){b.onclick=function(){b.classList.toggle('on')}});
+</script></body></html>
