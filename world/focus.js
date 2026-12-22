@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var root=$('world'),page=$('focus'),cv=$('fc'),g=cv.getContext('2d'),card=$('fcard'),clock=$('clock'),arc=$('farc'),say=$('fsay');
 var Core=window.StudyCore,I=window.Intro,IMG=I.img,META=I.meta;
 var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-var TOWER={surg:{x:760,top:150,col:'#ff3a4a'},child:{x:1080,top:395,col:'#17c9b4'},med:{x:1400,top:335,col:'#3d7bff'},women:{x:1720,top:420,col:'#ff4fc0'}};
+var TOWER={surg:{x:760,top:238,col:'#ff3a4a'},child:{x:1080,top:399,col:'#17c9b4'},med:{x:1400,top:381,col:'#3d7bff'},women:{x:1720,top:412,col:'#ff4fc0'}};
 var W=2000,H=1125,MOON={x:400,y:328,r:150},ROOF=984,ARC=2*Math.PI*47;
 var lecture=null,onLeave=null,open=false,raf=0,last=0,tick=0,prev=null,cheer=0,note='',noteUntil=0,L=null;
 
@@ -119,7 +119,7 @@ function draw(now){
   if(L.sy>0){var seam=g.createLinearGradient(0,L.sy,0,L.sy+90);seam.addColorStop(0,'#0b0730');seam.addColorStop(1,'rgba(11,7,48,0)');g.fillStyle=seam;g.fillRect(0,L.sy-1,L.w,91);}
   layer('t1'+boil);
   // the tower's beam climbs with the session
-  var charge=burst<9?1:t.phase==='focus'?p:0,tx=L.ox+L.tw.x*L.kc,ty=L.oy+(L.tw.top+60)*L.kc,len=(90+560*charge)*L.kc,wide=(34+50*charge)*L.kc;
+  var charge=burst<9?1:t.phase==='focus'?p:0,tx=L.ox+L.tw.x*L.kc,ty=L.oy+(L.tw.top+8)*L.kc,len=(90+560*charge)*L.kc,wide=(34+50*charge)*L.kc;
   var gr=g.createLinearGradient(0,ty,0,ty-len);gr.addColorStop(0,L.tw.col);gr.addColorStop(1,'rgba(0,0,0,0)');
   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=t.status==='running'?.75+(still?0:.12*Math.sin(now/500)):.45;g.fillStyle=gr;
   g.beginPath();g.moveTo(tx-wide*.3,ty);g.lineTo(tx+wide*.3,ty);g.lineTo(tx+wide,ty-len);g.lineTo(tx-wide,ty-len);g.closePath();g.fill();g.restore();
