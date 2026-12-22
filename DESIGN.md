@@ -75,6 +75,7 @@ Comic-specific additions (mine, not from the skills):
 - Plain words. No eyebrow labels, no 01/02 numbering, no card trios, no glow-on-everything, no badges for decoration.
 - Never invent claims or numbers. Every figure on screen comes from the user's own data.
 - Check every screen at phone width first, then desktop.
+- Medical emblems in the artwork are a crescent, never a cross.
 - Visible keyboard focus, semantic HTML, WCAG 2.1 AA.
 
 ## Components to build in Stage 2

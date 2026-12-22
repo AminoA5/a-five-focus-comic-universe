@@ -2,7 +2,7 @@ import bpy,sys,math,random,numpy as np
 from mathutils import Vector,Euler
 shot,layer,scale,spp=sys.argv[1],sys.argv[2],float(sys.argv[3]),int(sys.argv[4])
 CAM=shot
-if shot=='C':shot='A'
+if shot in('C','D'):shot='A'
 random.seed(12)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import addon_utils;addon_utils.enable('cycles')
@@ -78,7 +78,7 @@ bs=A('ShaderNodeBsdfPrincipled');ln(glass.outputs[2],bs.inputs['Base Color']);ln
 em2=math_('GREATER_THAN',sp.outputs[2],1.5)
 ec=A('ShaderNodeMix',data_type='RGBA');ln(em2,ec.inputs[0]);ln(ramp.outputs[0],ec.inputs[6]);ln(col.outputs['Color'],ec.inputs[7])
 ln(ec.outputs[2],bs.inputs['Emission Color'])
-wl={'A':1.5,'B':3.2}[shot]
+wl=3.0 if CAM=='D' else {'A':1.5,'B':3.2}[shot]
 blind=math_('MULTIPLY',math_('GREATER_THAN',fv,math_('ADD',.45,s2.outputs[0])),.6)
 head=math_('LESS_THAN',math_('ADD',math_('POWER',math_('DIVIDE',math_('SUBTRACT',fu,math_('ADD',.3,math_('MULTIPLY',.4,s2.outputs[2]))),.13),2),math_('POWER',math_('DIVIDE',math_('SUBTRACT',fv,.24),.3),2)),1.0)
 person=math_('MULTIPLY',head,math_('LESS_THAN',s2.outputs[1],.09))
@@ -101,6 +101,9 @@ pal=['#3d6be0','#5a3fd0','#c23a93','#1f9c9a','#e0607a','#2f8f6c','#7a52c8','#e08
 grey=(.03,.028,.06)
 cam={'A':(Vector((-6,-70,142)),(math.radians(79),math.radians(-5),math.radians(-3)),23),'B':(Vector((6,120,330)),(math.radians(13),math.radians(0),math.radians(24)),17)}[shot]
 if CAM=='C':cam=(Vector((-6,-70,129.0)),(math.radians(90),0,math.radians(-3)),28)
+if CAM=='D':cam=(Vector((-6,-70,129.0)),(math.radians(90),0,0),28)
+# the four exam towers of shot D: screen column, screen row of the top
+TW=[(-6+(sx-1000)*380/1556,129+(762-top)*380/1556) for sx,top in((760,250),(1080,400),(1400,330),(1720,420))]
 def grp(x,y):
     if shot=='B':return 0
     d=math.hypot(x-cam[0].x,y-cam[0].y);return 0 if d<190 else 1 if d<520 else 2
@@ -166,6 +169,11 @@ B=64;AV=34
 LM=[(-90,220,22,620),(34,210,28,672),(86,190,34,800)]   # x, y, plot half-size, lowest screen row that must stay visible
 def place(X,Y,w,dd,h):
     global G
+    if CAM=='D':
+        if any(abs(X-tx)<30 and abs(Y-310)<34 for tx,_ in TW):return
+        D_=Y+70;row=735 if D_<420 else 665
+        if D_>0:h=min(h,max(10,129+(762-row)*D_/1556-random.random()*14))
+        return building(X,Y,w,dd,h)
     hh=h;hit=False
     for lx,ly,rad,row in LM:
         if abs(X-lx)<rad and abs(Y-ly)<rad:hit=True
@@ -254,7 +262,47 @@ def hospital(x,y):
     for i in range(16):
         a=2*math.pi*i/16;M_.box(x+8.4*math.cos(a),y+8.4*math.sin(a),83.2,.7,.7,.5,hx('#35d6ff'),ty=2)
     M_.box(x,y-13,6,14,5,1.2,trim,ty=1);M_.box(x,y-11.6,0,9,.3,6,glow('#d8fbff',.7),ty=2)
-if shot=='A':
+def strip(x,y,z,wd,h,c,k=.42):G[1].box(x,y,z,wd,.4,h,glow(c,k),ty=2)
+def tw_surgery(x,top):                       # stepped spire with a needle and red blades
+    M_=G[1];c=hx('#b8283c');dk=hx('#5c1430');Y=310;h=top-34
+    z=0
+    for wd,f in((34,.5),(26,.3),(18,.2)):
+        M_.box(x,Y,z,wd,wd,h*f,c,cell=(4.5,6),lit=.3);M_.box(x,Y,z+h*f-1.5,wd+2.5,wd+2.5,2,hx('#ff8a78'),ty=1)
+        for a in(-1,1):strip(x+a*wd*.34,Y-wd/2-.4,z+4,1.5,h*f-10,'#ff3a4a')
+        z+=h*f
+    cone(1,x,Y,z,9,24,dk,4);M_.box(x,Y,z+20,1,1,14,hx('#2a1030'),ty=1);M_.box(x,Y,z+33,2.4,2.4,2.4,glow('#ff3040',1),ty=2)
+    for a in(-1,1):M_.box(x+a*19,Y,0,4,8,h*.56,dk,ty=1);cone(1,x+a*19,Y,h*.56,3.6,20,c,4);strip(x+a*19,Y-4.4,h*.2,.9,h*.33,'#ff3a4a')
+def tw_child(x,top):                         # round tower, balcony rings and a soft dome
+    M_=G[1];c=hx('#14a89a');Y=310;h=top-26
+    cyl(1,x,Y,0,16,h,c,20)
+    z=22
+    while z<h-6:
+        cyl(1,x,Y,z,18.5,1.8,hx('#aef2e4'),20)
+        for i in range(12):
+            a=math.pi+math.pi*(i+.5)/12;M_.box(x+16.4*math.cos(a),Y+16.4*math.sin(a),z+6,2.4,.5,6,glow(['#ffe9a8','#8ff0ff','#ffd23f'][(i+int(z))%3],.36),rot=a+math.pi/2,ty=2)
+        z+=19
+    cyl(1,x,Y,h,19,3,hx('#aef2e4'),20);dome(1,x,Y,h+3,14,hx('#2fe0c8'));cyl(1,x,Y,h+18,2.4,5,hx('#aef2e4'),10);M_.box(x,Y,h+23,2.6,2.6,2.6,glow('#8ffff0',1),ty=2)
+def tw_medicine(x,top):                      # tall slab, ring window and twin antennae
+    M_=G[1];c=hx('#2348b8');Y=310;h=top-20
+    M_.box(x,Y,0,30,22,h,c,cell=(3.6,5),lit=.34)
+    for a in(-1,1):M_.box(x+a*17,Y,0,4,24,h+8,hx('#16306e'),ty=1);strip(x+a*17,Y-12.4,8,1.2,h-4,'#35e0c2');M_.box(x+a*12,Y,h+6,.8,.8,22,hx('#16306e'),ty=1);M_.box(x+a*12,Y,h+28,2,2,2,glow('#35e0c2',1),ty=2)
+    M_.box(x,Y,h,38,26,4,hx('#16306e'),ty=1)
+    fy=Y-11.6;disc(1,x,fy,h-20,13,glow('#35e0c2',.5),32);disc(1,x,fy-.3,h-20,10.4,hx('#0b1a4a'),32,ty=1)
+    disc(1,x-.5,fy-.6,h-20,7.8,glow('#d8fff4',.6),40)                      # crescent
+    disc(1,x+2.3,fy-.9,h-18.8,6.5,hx('#0b1a4a'),40,ty=1)
+def tw_women(x,top):                         # tapering drums with a petal crown
+    M_=G[1];c=hx('#a82f9a');Y=310;h=top-30;z=0
+    for rad,f in((17,.42),(14,.33),(11,.25)):
+        cyl(1,x,Y,z,rad,h*f,c,18);cyl(1,x,Y,z+h*f-2,rad+2.2,2.4,hx('#ffb8e0'),18)
+        for i in range(7):
+            a=math.pi+math.pi*(i+.5)/7;M_.box(x+(rad+.2)*math.cos(a),Y+(rad+.2)*math.sin(a),z+5,1.1,.5,h*f-12,glow('#ff6ad0',.34),rot=a+math.pi/2,ty=2)
+        z+=h*f
+    for i in range(8):
+        a=2*math.pi*i/8;cone(1,x+10*math.cos(a),Y+10*math.sin(a),z,3.6,17,hx('#e65ac0'),5)
+    cone(1,x,Y,z,5,30,hx('#7a2070'),8);M_.box(x,Y,z+29,2.2,2.2,2.2,glow('#ff9ae0',1),ty=2)
+if CAM=='D':
+    for f_,(tx,top) in zip((tw_surgery,tw_child,tw_medicine,tw_women),TW):f_(tx,top)
+if shot=='A' and CAM!='D':
     clocktower(-90,220);library(34,210);hospital(86,190)
     for X,Y,h,c in((-62,24,176,'#5a2fb8'),(84,58,150,'#c23a93')):
         for w,z,hh in((30,0,h*.72),(23,h*.72,h*.2),(15,h*.92,h*.1)):G[0].box(X,Y,z,w,w,hh,hx(c),cell=(2.6,3.6),lit=.34);G[0].box(X,Y,z+hh-1,w+1,w+1,1.5,hx('#ff8fc4'),ty=1)
@@ -293,7 +341,7 @@ if shot=='A':
     G[0].box(0,ym,24,1500,9,2.2,hx('#4a3a8c'),ty=1);G[0].box(0,ym-4.6,26,1500,.4,1.3,hx('#ff8fc4'),ty=1)
     for x in range(-700,701,28):G[0].box(x+14,ym,0,2.4,3,24,hx('#3a2f70'),ty=1)
     for k in range(7):G[0].box(-112+k*21,ym,26.4,20,3.4,4.4,hx('#f2f0ff'),cell=(2.2,4.4),lit=1);G[0].box(-112+k*21,ym-1.75,27,20,.1,.6,hx('#e02b3c'),ty=2)
-if CAM=='C':
+if CAM in('C','D'):
     F_=G[3];dk=hx('#2a1550');ed=hx('#8a3a86')
     F_.box(-6,-55,100,60,8,26.0,dk,ty=1);F_.box(-6,-55,126.0,60.5,8.6,.4,ed,ty=1)
     for X,W_,H_ in((3,2.2,.9),):F_.box(X,-53,126.4,W_,2,H_,hx('#43286a'),ty=1)
@@ -329,10 +377,17 @@ if L>=0:
     go.visible_camera=(L==2)
 # light
 w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;t=w.node_tree;bg=t.nodes['Background'];tc=t.nodes.new('ShaderNodeTexCoord');sx=t.nodes.new('ShaderNodeSeparateXYZ');t.links.new(tc.outputs['Generated'],sx.inputs[0]);r=t.nodes.new('ShaderNodeValToRGB');t.links.new(sx.outputs[2],r.inputs[0]);e=r.color_ramp.elements
-e[0].position=0;e[0].color=(*hx('#ff8a78'),1);e[1].position=.75;e[1].color=(*hx('#2f2aa0'),1);q=e.new(.22);q.color=(*hx('#d04fc0'),1);t.links.new(r.outputs[0],bg.inputs[0]);bg.inputs[1].default_value={'A':.75,'B':.4}[shot]
+if CAM=='D':
+    e[0].color=(*hx('#3a2a9a'),1)
+e[0].position=0
+if CAM!='D':e[0].color=(*hx('#ff8a78'),1)
+e[1].position=.75;e[1].color=(*hx('#2f2aa0'),1);q=e.new(.22);q.color=(*hx('#d04fc0'),1)
+if CAM=='D':e[2].color=(*hx('#05031c'),1);q.color=(*hx('#26207a'),1)
+t.links.new(r.outputs[0],bg.inputs[0]);bg.inputs[1].default_value={'A':.75,'B':.4}[shot]
 sun=bpy.data.lights.new('s','SUN');sun.energy={'A':4.2,'B':.9}[shot];sun.angle=.03;sun.color=hx('#ffa25e');so=bpy.data.objects.new('s',sun);so.rotation_euler=Euler((math.radians(-79),0,math.radians(-38)));S.collection.objects.link(so)
 s2_=bpy.data.lights.new('r','SUN');s2_.energy={'A':1.7,'B':.6}[shot];s2_.angle=.05;s2_.color=hx('#22d8ff');o2=bpy.data.objects.new('r',s2_);o2.rotation_euler=Euler((math.radians(66),0,math.radians(-62)));S.collection.objects.link(o2)
-cd=bpy.data.cameras.new('c');cd.lens=cam[2];cd.clip_end=5000;cd.shift_y=.1 if CAM=='C' else 0;co=bpy.data.objects.new('c',cd);co.location=cam[0];co.rotation_euler=Euler(cam[1]);S.collection.objects.link(co);S.camera=co
+if CAM=='D':sun.energy=1.7;sun.color=hx('#7fb0ff');s2_.energy=1.8;s2_.color=hx('#ff4fb0')
+cd=bpy.data.cameras.new('c');cd.lens=cam[2];cd.clip_end=5000;cd.shift_y=.1 if CAM in('C','D') else 0;co=bpy.data.objects.new('c',cd);co.location=cam[0];co.rotation_euler=Euler(cam[1]);S.collection.objects.link(co);S.camera=co
 R=S.render;R.resolution_x,R.resolution_y=int(2000*scale),int((1125 if shot=='A' else 1125)*scale);R.film_transparent=True
 S.view_settings.view_transform='Standard'
 vl=S.view_layers[0];vl.use_pass_z=True;vl.use_pass_normal=True

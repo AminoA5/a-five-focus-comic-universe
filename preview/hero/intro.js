@@ -5,16 +5,17 @@ var DEPTH=[.04,.16,.34,.6,1.25];
 var META={hip:{foot:[137,849],mid:[218,455]},crouch:{foot:[236,558],mid:[272,315]},victory:{foot:[294,1008],mid:[314,535]}};
 var cv=document.getElementById('c'),g=cv.getContext('2d');
 var lines=[].slice.call(document.querySelectorAll('h1 span'));
-var go=document.getElementById('go'),replay=document.getElementById('replay'),issue=document.getElementById('issue'),load=document.getElementById('load');
+var go=document.getElementById('go'),replay=document.getElementById('replay'),load=document.getElementById('load');
 var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var q_=new URLSearchParams(location.search),freeze=q_.has('f')?+q_.get('f'):null;
-var IMG={},start=0,enterAt=0,view={k:1,ox:0,oy:0,portrait:false},tints={};
+var IMG={},start=0,enterAt=0,handed=false,running=true,view={k:1,ox:0,oy:0,portrait:false},tints={};
 
 var names=['hip','crouch','victory'];
+[0,1,2,3].forEach(function(i){names.push('t'+i+'a','t'+i+'b');});
 DEPTH.forEach(function(_,i){names.push('l'+i+'a','l'+i+'b');});
 Promise.all(names.map(function(n){return new Promise(function(ok,no){var im=new Image();im.onload=function(){IMG[n]=im;ok();};im.onerror=function(){no(n);};im.src='img/'+n+'.webp';});})
  .concat([document.fonts?document.fonts.load('40px Bangers'):null]))
- .then(function(){load.remove();['#ff2e93','#2fe0ff','#ffd23f'].forEach(function(c){tints[c]=tint(IMG.victory,c);});resize();start=performance.now()-(still?END/FPS*1000:0);requestAnimationFrame(frame);})
+ .then(function(){load.remove();if(q_.get('s')==='2'){setTimeout(function(){window.Towers.enter(true);},0);}['#ff2e93','#2fe0ff','#ffd23f'].forEach(function(c){tints[c]=tint(IMG.victory,c);});resize();start=performance.now()-(still?END/FPS*1000:0);requestAnimationFrame(frame);})
  .catch(function(n){load.textContent='COULD NOT LOAD THE SCENE — RELOAD';});
 
 function tint(im,c){var o=document.createElement('canvas');o.width=im.width;o.height=im.height;var x=o.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=c;x.fillRect(0,0,o.width,o.height);return o;}
@@ -22,7 +23,7 @@ function resize(){
   var d=Math.min(devicePixelRatio||1,2),w=innerWidth*d,h=innerHeight*d;cv.width=w;cv.height=h;
   var p=innerWidth/innerHeight<=1.1,k=p?h*.8/H:Math.max(w/W,h/H);
   var fx=p?1315:1050;
-  view={k:k,portrait:p,ox:Math.min(0,Math.max(w-W*k,w/2-fx*k)),oy:p?h-H*k:(h-H*k)/2};
+  Object.assign(view,{k:k,portrait:p,ox:Math.min(0,Math.max(w-W*k,w/2-fx*k)),oy:p?h-H*k:(h-H*k)/2});
 }
 addEventListener('resize',resize);
 
@@ -101,27 +102,17 @@ function frame(now){
   lines.forEach(function(el,i){el.classList.toggle('on',f>=92+i*14&&!enterAt);});
   go.classList.toggle('on',f>=138&&!enterAt);
   replay.style.visibility=(f>=END&&!enterAt)?'visible':'hidden';
-  if(leaving>=1&&!issue.classList.contains('on')){showIssue();}
+  if(leaving>=.55&&!handed){handed=true;leave();}
+  if(window.Towers&&window.Towers.active){running=false;return;}
   requestAnimationFrame(frame);
 }
 
-// exam dates as in the planner (app.js)
-var EXAMS=[['SURGERY','2026-12-26','OSCE 27 – 28 Dec'],['CHILD HEALTH','2027-01-02','OSCE 3 – 4 Jan'],['MEDICINE','2027-01-09','OSCE 10 – 11 Jan'],['WOMEN’S HEALTH','2027-01-16','OSCE 17 – 18 Jan']];
-function showIssue(){
-  var now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),n=0;
-  var cards=document.getElementById('cards');cards.textContent='';
-  EXAMS.forEach(function(x){
-    var p=x[1].split('-').map(Number),days=Math.round((Date.UTC(p[0],p[1]-1,p[2])-today)/864e5);
-    var el=document.createElement('article');el.className='card';el.style.animationDelay=(n++*.09)+'s';
-    var b=document.createElement('b');b.textContent=x[0];var i=document.createElement('i');i.textContent=days>1?days+' DAYS':days===1?'TOMORROW':days===0?'TODAY':'THEORY DONE';
-    var sm=document.createElement('small');sm.textContent='Theory '+new Date(Date.UTC(p[0],p[1]-1,p[2])).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})+' · '+x[2];
-    el.append(b,i,sm);cards.appendChild(el);
-  });
-  issue.classList.add('on');document.getElementById('back').focus();
-}
-go.addEventListener('click',function(e){e.stopPropagation();if(still){showIssue();enterAt=1;}else enterAt=performance.now();});
-function restart(){enterAt=0;issue.classList.remove('on');start=performance.now();}
+function leave(){ if(window.Towers) window.Towers.enter(); }
+go.addEventListener('click',function(e){e.stopPropagation();if(enterAt)return;if(still){enterAt=1;leave();}else enterAt=performance.now();});
+function restart(){enterAt=0;handed=false;start=performance.now();if(!running){running=true;requestAnimationFrame(frame);}}
 replay.addEventListener('click',function(e){e.stopPropagation();still=false;restart();});
-document.getElementById('back').addEventListener('click',function(e){e.stopPropagation();enterAt=0;issue.classList.remove('on');start=performance.now()-END/FPS*1000;});
-cv.addEventListener('click',function(){if((performance.now()-start)/1000*FPS<138)start=performance.now()-138/FPS*1000;});  // tap to skip
+cv.addEventListener('click',function(){if(!(window.Towers&&window.Towers.active)&&(performance.now()-start)/1000*FPS<138)start=performance.now()-138/FPS*1000;});  // tap to skip
+// shared with the second scene
+window.Intro={canvas:cv,ctx:g,img:IMG,view:view,meta:META,still:function(){return still;},restart:function(){still=matchMedia('(prefers-reduced-motion: reduce)').matches;resize();restart();if(still)start-=END/FPS*1000;},
+  resize:resize,sprite:sprite,puffs:puffs,streaks:streaks,star:star,ready:null};
 })();
