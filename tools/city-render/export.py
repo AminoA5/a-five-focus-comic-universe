@@ -19,3 +19,7 @@ for name,file,ht,head in(('hip','hip.webp',790,None),('victory','victory.webp',9
     cv2.imwrite(OUT+name+'.webp',(np.dstack([rgb[...,::-1],a])*255).astype('u1'),[cv2.IMWRITE_WEBP_QUALITY,88])
     meta[name]=dict(w=p.shape[1],h=p.shape[0],foot=[round(s['foot'][0]),round(s['foot'][1])],mid=[round(s['mid'][0]),round(s['mid'][1])])
 print(json.dumps(meta))
+D=''  # crouch_cut.png: AI-generated pose (FLUX.2 Klein) from the approved front art, cut out
+s=sprite('crouch_cut.png',510,(.50,.14));p=s['p'];a=p[...,3];rgb=np.clip(p[...,:3]/np.maximum(a[...,None],1e-4),0,1)
+cv2.imwrite(OUT+'crouch.webp',(np.dstack([rgb[...,::-1],a])*255).astype('u1'),[cv2.IMWRITE_WEBP_QUALITY,88])
+print('crouch',dict(w=p.shape[1],h=p.shape[0],foot=[round(s['foot'][0]),round(s['foot'][1])],mid=[round(s['mid'][0]),round(s['mid'][1])]))
