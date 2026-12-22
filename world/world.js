@@ -62,6 +62,7 @@ document.addEventListener('click', function (e) { if (e.target.closest('#btnWorl
 paint();
 
 // a link to a tab (#lectures, #timer …) goes straight to the planner
-window.addEventListener('hashchange', function () { if (location.hash) W.close(); });
-if (!location.hash) W.open();
+var TAB = /^#(missions|lectures|exams|timer|settings)$/;
+window.addEventListener('hashchange', function () { if (TAB.test(location.hash)) W.close(); });
+if (!TAB.test(location.hash)) W.open();
 })();
