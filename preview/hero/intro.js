@@ -4,7 +4,7 @@ var W=2000,H=1125,SX=1300,HZ=762,FPS=24,END=168;
 var DEPTH=[.04,.16,.34,.6,1.25];
 var META={hip:{foot:[137,849],mid:[218,455]},crouch:{foot:[236,558],mid:[272,315]},victory:{foot:[294,1008],mid:[314,535]}};
 var cv=document.getElementById('c'),g=cv.getContext('2d');
-var lines=[].slice.call(document.querySelectorAll('h1 span'));
+var lines=[].slice.call(document.querySelectorAll('#copy h1 span'));
 var go=document.getElementById('go'),replay=document.getElementById('replay'),load=document.getElementById('load');
 var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var q_=new URLSearchParams(location.search),freeze=q_.has('f')?+q_.get('f'):null;

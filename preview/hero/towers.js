@@ -5,12 +5,12 @@ var W=2000,H=1125,CX=1000,HZ=762,FPS=24,FLOOR={x:330,y:1030};
 var DEPTH=[.04,.16,.34,1.25];
 var two=document.getElementById('two'),signs=document.getElementById('signs'),cap=document.getElementById('cap'),
     chips=document.getElementById('chips'),panel=document.getElementById('panel'),wipe=document.getElementById('wipe'),one=[document.getElementById('copy'),document.getElementById('replay')];
-// exam dates and lecture counts as in the planner (app.js); the first targets are exam-critical lectures
+// exam dates as in the planner (app.js); lecture counts come from mission.js
 var TOWERS=[
- {name:'SURGERY',x:760,y:165,col:'#ff3a4a',top:[760,150],date:'2026-12-26',osce:'27 – 28 Dec',n:21,first:['Tumors of salivary glands','Breast cancer I (Pathology)','Breast cancer II (Clinical picture)']},
- {name:'CHILD HEALTH',x:1080,y:300,col:'#17c9b4',top:[1080,395],date:'2027-01-02',osce:'3 – 4 Jan',n:39,first:['Congenital hypothyroidism','Vomiting, abdominal pain, constipation & GERD I','Teratogenic agents & their effects on fetus & child health']},
- {name:'MEDICINE',x:1400,y:215,col:'#3d7bff',top:[1400,335],date:'2027-01-09',osce:'10 – 11 Jan',n:28,first:['Renal replacement therapy','Cancer therapy I','Paraneoplastic syndromes I']},
- {name:'WOMEN’S HEALTH',x:1720,y:310,col:'#ff4fc0',top:[1720,420],date:'2027-01-16',osce:'17 – 18 Jan',n:16,first:['Malignant ovarian tumors','Menopause','Choriocarcinoma']}];
+ {id:'surg',name:'SURGERY',x:760,y:165,col:'#ff3a4a',top:[760,150],date:'2026-12-26',osce:'27 – 28 Dec'},
+ {id:'child',name:'CHILD HEALTH',x:1080,y:300,col:'#17c9b4',top:[1080,395],date:'2027-01-02',osce:'3 – 4 Jan'},
+ {id:'med',name:'MEDICINE',x:1400,y:215,col:'#3d7bff',top:[1400,335],date:'2027-01-09',osce:'10 – 11 Jan'},
+ {id:'women',name:'WOMEN’S HEALTH',x:1720,y:310,col:'#ff4fc0',top:[1720,420],date:'2027-01-16',osce:'17 – 18 Jan'}];
 var T0=56,STEP=12,IMPACT=16,STAND=40,DONE=T0+STEP*3+16;
 var S={active:false,start:0,panX:400,aim:null,shake:0};
 var q_=new URLSearchParams(location.search),freeze=q_.get('s')==='2'&&q_.has('f')?+q_.get('f'):null;
@@ -29,16 +29,26 @@ TOWERS.forEach(function(t,i){
   b.addEventListener('click',function(){open(t);});c.addEventListener('click',function(){open(t);});
 });
 function open(t){
-  var d=days(t.date);S.aim=t.x;panel.hidden=false;panel.style.setProperty('--c',t.col);
+  var d=days(t.date),info=window.Mission.info(t.id);S.aim=t.x;S.picked=t;panel.hidden=false;panel.style.setProperty('--c',t.col);
   panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';
   document.getElementById('pn').textContent=t.name;
   document.getElementById('pd').textContent=left(d);
   document.getElementById('pw').textContent='Theory '+nice(t.date)+' · OSCE '+t.osce;
-  var l=document.getElementById('pl');l.textContent='';t.first.forEach(function(x){var li=document.createElement('li');li.textContent=x;l.appendChild(li);});
-  document.getElementById('pp').textContent=d>0?Math.ceil(t.n/d)+' a day covers all '+t.n+' lectures before theory, if none are done yet.':t.n+' lectures.';
+  var l=document.getElementById('pl');l.textContent='';info.first.forEach(function(x){var li=document.createElement('li');li.textContent=x;l.appendChild(li);});
+  document.getElementById('pp').textContent=!info.left?'Every lecture here is ticked.':d>0?Math.ceil(info.left/d)+' a day covers the '+info.left+' lectures left before theory.':info.left+' lectures left.';
   document.getElementById('shut').focus();
 }
 function shut(){panel.hidden=true;}
+function badges(){TOWERS.forEach(function(t){var e=t.el.querySelector('em');if(e)e.remove();if(window.Mission.info(t.id).cleared){var m=document.createElement('em');m.textContent='TODAY ✓';t.el.firstChild.appendChild(m);}});}
+function resume(){S.active=true;S.dive=null;two.hidden=false;two.classList.remove('diving');I.resize();layout();badges();S.start=performance.now()-(DONE+20)/FPS*1000;requestAnimationFrame(frame);}
+function launch(){
+  var t=S.picked;shut();if(!t)return;
+  function go(){S.active=false;two.hidden=true;window.Mission.open(t.id,function(){S.aim=t.x;resume();});}
+  if(I.still()){go();return;}
+  S.dive={at:performance.now(),t:t};two.classList.add('diving');
+  setTimeout(function(){wipe.classList.remove('go');void wipe.offsetWidth;wipe.classList.add('go');},260);setTimeout(go,680);
+}
+document.getElementById('start').addEventListener('click',launch);
 document.getElementById('shut').addEventListener('click',shut);
 addEventListener('keydown',function(e){if(e.key==='Escape'&&S.active)shut();});
 
@@ -50,7 +60,7 @@ function show(){
   S.active=true;two.hidden=false;one.forEach(function(e){e.style.display='none';});
   I.resize();layout();S.start=performance.now()-(I.still()?(DONE+30)/FPS*1000:0);S.panX=400;S.aim=null;panel.hidden=true;
   var n=0;TOWERS.forEach(function(t){t.num.textContent=left(days(t.date));t.el.classList.remove('on','first');if(days(t.date)>=0&&!n++)t.el.classList.add('first');});
-  requestAnimationFrame(frame);
+  badges();requestAnimationFrame(frame);
 }
 S.enter=function(now){
   if(S.active)return;
@@ -102,6 +112,10 @@ function frame(now){
   var ox=view.ox+dx*view.k,oy=view.oy+dy*view.k;
   g.setTransform(view.k,0,0,view.k,ox,oy);
   var tw=null;
+  if(S.dive){                                            // dive into the chosen tower
+    var dv=clamp((now-S.dive.at)/680),mx=CX+(S.dive.t.x-CX),my=S.dive.t.top[1]+90,m=1+2.8*dv*dv;
+    g.translate(mx,my);g.scale(m,m);g.translate(-mx,-my);
+  }
   function place(d){var s=1+zoom*(d+.12);return {s:s,x:CX*(1-s),y:HZ*(1-s)+700*(s-1)*Math.min(1,d*1.6)};}
   DEPTH.forEach(function(d,i){
     var p=place(d);

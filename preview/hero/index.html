@@ -12,11 +12,11 @@ body{font-family:Bangers,Impact,sans-serif;color:#fff7eb;-webkit-user-select:non
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 100% at 50% 50%,transparent 58%,rgba(8,2,30,.5))}
 #copy{position:fixed;left:5vw;top:13vh;pointer-events:none}
-h1{font-weight:400;font-size:min(6.4vw,12vh);line-height:1.3;letter-spacing:.01em}
-h1 span{display:block;width:max-content;opacity:0;-webkit-text-stroke:.11em #14062e;paint-order:stroke fill;text-shadow:.07em .08em 0 #ff2e93;transform:rotate(-3deg)}
-h1 span:nth-child(2){text-shadow:.07em .08em 0 #2fbeff}
-h1 span:nth-child(3){color:#ffd63e}
-h1 span.on{animation:pop .38s cubic-bezier(.2,.8,.3,1) forwards}
+#copy h1{font-weight:400;font-size:min(6.4vw,12vh);line-height:1.3;letter-spacing:.01em}
+#copy h1 span{display:block;width:max-content;opacity:0;-webkit-text-stroke:.11em #14062e;paint-order:stroke fill;text-shadow:.07em .08em 0 #ff2e93;transform:rotate(-3deg)}
+#copy h1 span:nth-child(2){text-shadow:.07em .08em 0 #2fbeff}
+#copy h1 span:nth-child(3){color:#ffd63e}
+#copy h1 span.on{animation:pop .38s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes pop{0%{opacity:0;transform:scale(1.75) rotate(-8deg)}30%{opacity:1}70%{transform:scale(.93) rotate(-2deg)}100%{opacity:1;transform:scale(1) rotate(-3deg)}}
 button{font:400 min(3.6vw,6.6vh) Bangers,Impact,sans-serif;letter-spacing:.03em;cursor:pointer;color:#1e0a3c;background:#ffd63e;border:.11em solid #14062e;padding:.28em .9em .2em;box-shadow:.14em .16em 0 #14062e;transform:rotate(-3deg)}
 button:hover{background:#ffe57a}
@@ -26,6 +26,9 @@ button:focus-visible{outline:4px solid #2fe0ff;outline-offset:4px}
 #go.on{visibility:visible;animation:pop .38s forwards}
 #replay{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));font-size:20px;background:#fff7eb;visibility:hidden}
 #two[hidden],#panel[hidden]{display:none}
+#two.diving>*{opacity:0!important;pointer-events:none}
+#start{display:block;margin-top:14px;font-size:28px;width:100%}
+.sign em{display:block;font-style:normal;font-size:22px;background:#1f9d55;color:#fff7eb;margin-top:4px;padding:2px 0 0}
 #signs{position:fixed;inset:0;pointer-events:none}
 .sign{position:fixed;left:0;top:0;transform-origin:0 0;padding:0;border:0;background:none;box-shadow:none;rotate:none;pointer-events:auto;visibility:hidden}
 .sign.on{visibility:visible}
@@ -58,20 +61,21 @@ button:focus-visible{outline:4px solid #2fe0ff;outline-offset:4px}
 #panel ol{padding-left:20px;margin-top:4px}
 .pace{margin-top:12px;padding-top:10px;border-top:3px dashed #14062e}
 #shut{position:absolute;right:10px;top:10px;font-size:24px;width:38px;height:38px;padding:0;background:#ffd63e;transform:none}
-#wipe{position:fixed;top:-10%;bottom:-10%;left:0;width:170%;transform:translateX(-112%) skewX(-14deg);pointer-events:none;visibility:hidden;background:linear-gradient(90deg,transparent 0,#2fe0ff 6%,#ff2e93 14%,#14062e 22%,#14062e 78%,#ff2e93 86%,#ffd63e 94%,transparent 100%)}
+#wipe{z-index:8;position:fixed;top:-10%;bottom:-10%;left:0;width:170%;transform:translateX(-112%) skewX(-14deg);pointer-events:none;visibility:hidden;background:linear-gradient(90deg,transparent 0,#2fe0ff 6%,#ff2e93 14%,#14062e 22%,#14062e 78%,#ff2e93 86%,#ffd63e 94%,transparent 100%)}
 #wipe.go{visibility:visible;animation:wipe .9s cubic-bezier(.6,0,.4,1)}
 @keyframes wipe{from{transform:translateX(-112%) skewX(-14deg)}45%,55%{transform:translateX(-22%) skewX(-14deg)}to{transform:translateX(78%) skewX(-14deg)}}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:36px;letter-spacing:.05em}
 @media (max-aspect-ratio:11/10){
  #copy{left:0;right:0;top:calc(46px + env(safe-area-inset-top));bottom:max(2.5vh,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
- h1{font-size:min(10.5vw,5.1vh);line-height:1.2}
+ #copy h1{font-size:min(10.5vw,5.1vh);line-height:1.2}
  #replay{top:max(6px,env(safe-area-inset-top));font-size:17px;right:8px}
- h1 span{margin:0 auto}
+ #copy h1 span{margin:0 auto}
  #go{margin:auto 0 0;font-size:min(8vw,4.4vh)}
  #panel{right:12px;left:12px;width:auto;bottom:max(12px,env(safe-area-inset-bottom));max-height:58%}
  #again{top:max(6px,env(safe-area-inset-top));font-size:17px;right:8px}
 }
 </style>
+<link rel="stylesheet" href="mission.css">
 </head>
 <body>
 <canvas id="c" aria-label="STREAK leaps from a rooftop over the city at sunset"></canvas>
@@ -93,11 +97,40 @@ button:focus-visible{outline:4px solid #2fe0ff;outline-offset:4px}
     <h3>FIRST TARGETS</h3>
     <ol id="pl"></ol>
     <p class="pace" id="pp"></p>
+    <button id="start">START MISSION &rsaquo;</button>
   </aside>
   <button id="again">REPLAY</button>
 </div>
+<main id="mission" hidden>
+  <div class="wrap">
+    <header>
+      <button id="mleave">&lsaquo; TOWERS</button>
+      <div style="flex:1;min-width:230px"><h1 id="mhead"></h1><p id="msub"></p></div>
+    </header>
+    <div id="mbody">
+      <aside id="coach">
+        <img id="face" alt="STREAK">
+        <p id="say" aria-live="polite"></p>
+        <div><div id="power"></div><p id="count"></p></div>
+      </aside>
+      <div>
+        <div id="grid"></div>
+        <button id="more" hidden>ONE MORE ROUND +</button>
+        <p id="mnote"></p>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="win" hidden role="dialog" aria-labelledby="wh">
+  <h2 id="wh">MISSION<br>COMPLETE!</h2>
+  <img src="img/victory.webp" alt="STREAK flying">
+  <p id="wsub"></p>
+  <div class="row"><button id="wtowers">BACK TO THE TOWERS</button><button id="wmore">ONE MORE ROUND +</button></div>
+</div>
 <div id="wipe" aria-hidden="true"></div>
 <div id="load">LOADING…</div>
+<script src="data.js"></script>
+<script src="mission.js"></script>
 <script src="intro.js"></script>
 <script src="towers.js"></script>
 </body>
